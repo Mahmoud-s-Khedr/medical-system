@@ -1,0 +1,17 @@
+{
+  "name": "medical-system",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:broker": "docker compose up -d mosquitto",
+    "dev:backend": "cd services/backend && go run ./cmd/server",
+    "dev:web": "pnpm --filter @medical/web dev",
+    "dev:mobile": "pnpm --filter @medical/mobile start",
+    "build:shared": "pnpm --filter @medical/shared build",
+    "build:web": "pnpm --filter @medical/web build",
+    "build:backend": "cd services/backend && go build -o bin/server ./cmd/server",
+    "test:backend": "cd services/backend && go test ./...",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

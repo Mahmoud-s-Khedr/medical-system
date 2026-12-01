@@ -48,5 +48,7 @@ infra/            Local infrastructure configuration
 
 ## Status
 
-This initial commit establishes the project foundation. Implementation will be
-introduced incrementally, starting with firmware.
+Stage 1 native ESP-IDF firmware acquires raw ECG, paired red/IR PPG, and
+temperature, and emits serial NDJSON. See [firmware setup](firmware/native/README.md),
+the [approved plan](FIRMWARE_PLAN.md), and [validation status](firmware/native/VALIDATION.md).
+Networking and physiological processing are deferred.
