@@ -22,8 +22,8 @@
       }
     },
     {
-      "type": "chip-max30101",
-      "id": "max30101",
+      "type": "chip-max30102",
+      "id": "max30102",
       "top": 60,
       "left": -220,
       "attrs": {
@@ -70,10 +70,10 @@
     ["max30205:SDA", "esp:8", "blue", ["v0"]],
     ["max30205:SCL", "esp:9", "purple", ["v0"]],
 
-    ["max30101:VIN", "esp:3V3.1", "red", ["v0"]],
-    ["max30101:GND", "esp:GND.1", "black", ["v0"]],
-    ["max30101:SDA", "esp:8", "blue", ["v0"]],
-    ["max30101:SCL", "esp:9", "purple", ["v0"]],
+    ["max30102:VIN", "esp:3V3.1", "red", ["v0"]],
+    ["max30102:GND", "esp:GND.1", "black", ["v0"]],
+    ["max30102:SDA", "esp:8", "blue", ["v0"]],
+    ["max30102:SCL", "esp:9", "purple", ["v0"]],
 
     ["ad8232:3V3", "esp:3V3.1", "red", ["v0"]],
     ["ad8232:GND", "esp:GND.1", "black", ["v0"]],

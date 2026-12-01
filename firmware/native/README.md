@@ -40,6 +40,18 @@ PSRAM capacity is detected at boot; confirm 8MB on the physical board.
 Historical N8R2 simulator captures in [VALIDATION.md](VALIDATION.md) do not
 validate this N16R8 configuration. Repeat simulator and physical-board checks.
 
+The sole supported optical sensor is **MAX30102**, at I²C address `0x57`.
+Part ID `0x15` is a compatibility check shared by MAX3010x models and does not
+uniquely identify the sensor. The driver uses SpO₂ acquisition mode `0x03` for
+paired red/IR raw data and never writes reserved register `0x0e`.
+Use GPIO 8/9 for the shared MAX30102/MAX30205 bus. Follow the actual breakout's
+power requirements and use a common ground; the simulator's VIN-to-3V3 wiring
+is not a power specification for a bare sensor or every breakout.
+Archived captures predate the MAX30102 migration. Require a fresh nominal
+capture and a physical MAX30102 disconnect/reconnect test before claiming
+MAX30102 runtime validation; neither raw acquisition nor simulation establishes
+physiological or clinical accuracy.
+
 | Signal | GPIO |
 | --- | --- |
 | AD8232 OUT / ADC1 channel 3 | 4 |
@@ -110,7 +122,7 @@ Physical radio operation and timing remain unverified until then.
 
 ## Modules and scheduling
 
-- `ad8232.cpp`, `max30101.cpp`, `max30205.cpp`: independent raw sensor drivers.
+- `ad8232.cpp`, `max30102.cpp`, `max30205.cpp`: independent raw sensor drivers.
 - `i2c_bus.cpp`: shared bus with bounded 20ms transaction timeouts.
 - `acquisition.cpp`: dedicated priority-10 ECG task, periodic timer notifications,
   and a separate priority-5 I2C task polling the FIFO roughly every 10ms.
@@ -201,6 +213,10 @@ at `firmware/wokwi.toml` uses the complete native flash manifest. Model controls
 include sensor disconnection, leads-off, and signed temperature input. The PPG
 model generates configured rates, preserves complete red/IR pairs across reads,
 and models FIFO full/overflow saturation. ECG analog updates run at 1kHz.
+The MAX30102 model rejects writes to reserved/read-only registers, including
+`0x0e`. Host tests exercise the actual driver initialization with mocked I²C,
+checking the complete register sequence, compatible/incompatible IDs, reset
+completion, every transaction failure, and successful retries.
 
 `test-wokwi.sh` captures MQTT using `mosquitto_sub`, never UART. Configure the
 local Wi-Fi and broker headers, provide simulator networking to the broker, and
@@ -234,5 +250,7 @@ does not establish sampling accuracy.** See [validation evidence](VALIDATION.md)
 - [ESP-IDF v5.5 I2C API](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/i2c.html)
 - [ESP-IDF v5.5 ADC oneshot API](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-reference/peripherals/adc_oneshot.html)
 - [Wokwi CLI](https://docs.wokwi.com/wokwi-ci/cli-usage) and [automation scenarios](https://docs.wokwi.com/wokwi-ci/automation-scenarios)
-- Tracked sensor datasheets in `../datasheets/`: MAX30101 register map, FIFO,
-  configuration tables (pp. 13–20); MAX30205 temperature register and format.
+- [MAX30102 datasheet](../datasheets/max30102.pdf): register map (pp. 10–11),
+  FIFO and configuration tables (pp. 12–18). The retained MAX30101 datasheet
+  describes the previous hardware, not another supported sensor.
+- [MAX30205 datasheet](../datasheets/MAX30205.pdf): temperature register and format.

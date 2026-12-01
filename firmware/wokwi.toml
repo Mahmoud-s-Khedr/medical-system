@@ -13,6 +13,6 @@ name = 'ad8232'
 binary = 'chips/ad8232.chip.wasm'
 
 [[chip]]
-name = 'max30101'
-binary = 'chips/max30101.chip.wasm'
+name = 'max30102'
+binary = 'chips/max30102.chip.wasm'
 

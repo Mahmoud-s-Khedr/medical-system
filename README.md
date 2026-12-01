@@ -184,8 +184,8 @@ The current firmware targets an **ESP32-S3 N16R8** with **16 MB flash** and
 | AD8232 OUT / ADC1 channel 3 | 4 |
 | AD8232 LO+ | 5 |
 | AD8232 LO− | 6 |
-| MAX30101 and MAX30205 SDA | 8 |
-| MAX30101 and MAX30205 SCL | 9 |
+| MAX30102 and MAX30205 SDA | 8 |
+| MAX30102 and MAX30205 SCL | 9 |
 
 Use a common ground, follow each breakout's supply-voltage requirements, and
 check that the I²C bus has suitable external pull-ups. Power down before changing

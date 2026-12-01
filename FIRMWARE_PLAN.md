@@ -1,5 +1,8 @@
 > Historical Stage 1 acquisition plan. The implemented MQTT transport and raw-storage
 > continuation are documented in [raw ingestion](services/backend/RAW_INGESTION.md).
+> The current optical hardware is MAX30102; the MAX30101 references and completed
+> simulator checks below describe the pre-migration baseline. Current acquisition
+> settings and pending MAX30102 runtime checks are in the [firmware guide](firmware/native/README.md).
 
 # Firmware plan and progress tracking
 

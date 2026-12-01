@@ -1,9 +1,8 @@
-// Wokwi Custom Chip: MAX30101 Pulse Oximeter & Heart Rate Sensor (I2C 0x57)
-// Compatible with the SparkFun MAX3010x Arduino library (PARTID = 0x15, FIFO Red+IR 3-byte
-// samples).
+// Wokwi Custom Chip: MAX30102 Pulse Oximeter & Heart Rate Sensor (I2C 0x57)
+// Raw red/IR acquisition model; PARTID 0x15 is shared by MAX3010x models.
 #include "wokwi-api.h"
 
-#define MAX30101_I2C_ADDR 0x57
+#define MAX30102_I2C_ADDR 0x57
 #define REG_FIFO_WRITE_PTR 0x04
 #define REG_FIFO_OVERFLOW 0x05
 #define REG_FIFO_READ_PTR 0x06
@@ -33,6 +32,7 @@ typedef struct {
     uint8_t count;
     fifo_sample_t latched;
     uint32_t connected_attr;
+    uint32_t rejected_writes; // Detect reserved/read-only register access in host tests.
 } chip_state_t;
 
 static chip_state_t g_chip;
@@ -83,7 +83,7 @@ static void on_timer(void *user_data) {
                       0.30f * gaussian(chip->phase, 0.42f, 0.090f);
 
         float ir_f = 85000.0f + pulse * 6000.0f;
-        // Match the simple ratio formula in sensors_hw.cpp: spo2 = 110 - 25 * (red / ir)
+        // Synthetic waveform control only; this does not validate physiological accuracy.
         float ratio = (110.0f - spo2) / 25.0f;
         float red_f = ir_f * ratio;
 
@@ -120,6 +120,14 @@ static bool on_i2c_write(void *user_data, uint8_t data) {
     if (chip->write_idx == 0) {
         chip->reg_addr = data;
     } else {
+        // MAX30102 register map: only documented writable addresses are accepted.
+        // In particular 0x0e is reserved, not a third LED amplitude register.
+        uint8_t reg = chip->reg_addr;
+        if (!((reg >= 0x02 && reg <= 0x0a) || reg == 0x0c || reg == 0x0d ||
+              reg == 0x11 || reg == 0x12 || reg == 0x21)) {
+            chip->rejected_writes++;
+            return false;
+        }
         if (chip->reg_addr == REG_MODE_CONFIG && (data & 0x40)) {
             // Soft reset bit clears immediately
             for (unsigned i = 0; i < 0xfe; i++)
@@ -207,8 +215,10 @@ void chip_init(void) {
         chip->regs[i] = 0;
 
     chip->regs[REG_REVISION_ID] = 0x03;
-    chip->regs[REG_PART_ID] = 0x15; // Expected by SparkFun MAX3010x library
+    chip->regs[REG_PART_ID] = 0x15; // Compatibility ID, not unique model identification
     chip->fifo_byte_idx = 0;
+    chip->count = 0;
+    chip->rejected_writes = 0;
     chip->phase = 0.0f;
 
     chip->connected_attr = attr_init("connected", 1);
@@ -218,7 +228,7 @@ void chip_init(void) {
 
     const i2c_config_t i2c_config = {
         .user_data = chip,
-        .address = MAX30101_I2C_ADDR,
+        .address = MAX30102_I2C_ADDR,
         .scl = pin_init("SCL", INPUT),
         .sda = pin_init("SDA", INPUT),
         .connect = on_i2c_connect,

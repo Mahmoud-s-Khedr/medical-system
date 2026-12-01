@@ -1,5 +1,5 @@
 {
-  "name": "MAX30101 Pulse Oximeter & Heart Rate Sensor",
+  "name": "MAX30102 Pulse Oximeter & Heart Rate Sensor",
   "author": "ESP32-S3 Health Monitor",
   "pins": [
     "VIN",

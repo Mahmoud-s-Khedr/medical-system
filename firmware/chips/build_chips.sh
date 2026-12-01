@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-for chip in max30205 ad8232 max30101; do
+for chip in max30205 ad8232 max30102; do
   echo "Compiling ${chip}.chip.c -> ${chip}.chip.wasm"
   clang --target=wasm32 -O2 -nostdlib \
     -Wl,--no-entry \

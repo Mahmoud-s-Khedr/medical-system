@@ -14,12 +14,12 @@ steps:
       value: 0
   - delay: 2s
   - set-control:
-      part-id: max30101
+      part-id: max30102
       name: connected
       value: 0
   - delay: 5s
   - set-control:
-      part-id: max30101
+      part-id: max30102
       name: connected
       value: 1
   - delay: 5s

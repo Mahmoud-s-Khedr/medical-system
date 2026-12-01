@@ -1,5 +1,34 @@
 # Historical Stage 1 validation evidence
 
+The archived captures and their manifest predate the **MAX30102 migration**;
+they used MAX30101. They remain unchanged as historical acquisition/replay
+evidence and do not validate MAX30102 runtime behavior. A fresh nominal hardware
+capture and sensor disconnect/reconnect test are required before making that claim.
+
+## MAX30102 migration checks (2026-12-01)
+
+- Production and fault firmware rebuilt successfully with the clean, pinned
+  ESP-IDF v5.5 release, without compiler/configuration warnings or errors. Both
+  compile `max30102.cpp`, retain 16MB flash and octal PSRAM, and respectively
+  disable/enable `CONFIG_RAW_TEST_STALLS`.
+- Host ASan/UBSan checks passed, including actual driver initialization against
+  mocked I²C: exact register writes/settings, part-ID acceptance/rejection,
+  reset completion/failure, all transaction failures, and retry initialization.
+- The renamed model passed paired reads, configured 100Hz cadence, overflow
+  saturation, reset (including a partially read pair), and shutdown checks.
+  Reserved/read-only writes are rejected and counted; tests cover `0x0e` and
+  an auto-incrementing write from LED2 into that reserved address.
+- All 15 Python capture-validator tests passed. Both archived captures replayed
+  successfully with summaries identical to the saved summaries. Captures and
+  their manifest remain unchanged.
+- All three custom chips rebuilt successfully as WebAssembly; Wokwi chip names,
+  binary paths, diagram IDs, and fault scenario references use MAX30102.
+- Fresh nominal/fault MQTT simulator captures were unavailable: this environment
+  has no `WOKWI_CLI_TOKEN`, `RAW_TEST_DEVICE_ID`, Wokwi CLI, or Mosquitto tools/broker.
+  Physical MAX30102 nominal capture and disconnect/reconnect checks remain pending.
+
+## Pre-migration acquisition evidence
+
 These captures used the former **N8R2** target (8MB flash, quad PSRAM).
 The current firmware targets **N16R8** (16MB flash, 8MB octal PSRAM); these
 archived captures and their manifest do not validate the new memory configuration.

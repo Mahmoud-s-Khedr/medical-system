@@ -9,6 +9,7 @@ esp_err_t ppg_init() {
     auto e = read(ppg, 0xff, &id, 1);
     if (e != ESP_OK)
         return e;
+    // Shared by MAX3010x models: compatibility check, not unique model identification.
     if (id != 0x15)
         return ESP_ERR_NOT_FOUND;
     e = write(ppg, 0x09, 0x40);
@@ -20,9 +21,10 @@ esp_err_t ppg_init() {
     if (e != ESP_OK || (mode & 0x40))
         return ESP_ERR_INVALID_STATE;
     // FIFO averaging=1, rollover disabled: overflow counter reports rejected pairs.
-    const uint8_t settings[][2] = {{0x08, 0x00}, {0x0a, 0x27}, {0x0c, 0x1f},
-                                   {0x0d, 0x1f}, {0x0e, 0},    {0x04, 0},
-                                   {0x05, 0},    {0x06, 0},    {0x09, 0x03}};
+    // 0x27: 4096 nA range, 100 red/IR pairs/s, 411 us pulses (18-bit).
+    // MAX30102 has two LED channels; 0x0e is reserved and must not be written.
+    const uint8_t settings[][2] = {{0x08, 0x00}, {0x0a, 0x27}, {0x0c, 0x1f}, {0x0d, 0x1f},
+                                  {0x04, 0},    {0x05, 0},    {0x06, 0},    {0x09, 0x03}};
     for (auto &s : settings) {
         e = write(ppg, s[0], s[1]);
         if (e != ESP_OK)
