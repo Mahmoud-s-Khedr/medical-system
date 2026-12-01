@@ -1,0 +1,29 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+.expo/
+.vite/
+*.tsbuildinfo
+
+# Go
+services/backend/bin/
+services/backend/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Firmware (PlatformIO)
+firmware/.pio/
+firmware/.vscode/
+firmware/include/secrets.h
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+*.swp
+*.log
