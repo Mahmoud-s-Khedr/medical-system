@@ -57,7 +57,11 @@ template <typename T, size_t N> class Ring {
         ++size_;
         return dropped;
     }
-    size_t clear() { size_t n = size_; head = size_ = 0; return n; }
+    size_t clear() {
+        size_t n = size_;
+        head = size_ = 0;
+        return n;
+    }
     bool pop(T &value) {
         if (!size_)
             return false;
@@ -86,4 +90,7 @@ uint32_t decode18(const uint8_t *bytes);
 int16_t decode_temperature(const uint8_t *bytes);
 // Returns zero on insufficient space. Never returns truncated JSON.
 size_t serialize(const Batch &, const char *session, char *output, size_t size);
+// Prepare records separately so transport diagnostics can be finalized in publish order.
+size_t serialize_prefix(const Batch &, const char *session, char *output, size_t size);
+size_t finish_serialization(const Diagnostics &, char *output, size_t size, size_t prefix_size);
 } // namespace raw

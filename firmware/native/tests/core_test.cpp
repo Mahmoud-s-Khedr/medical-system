@@ -39,6 +39,42 @@ int main() {
     char exact[12288];
     assert(raw::serialize(b, "0123456789abcdef0123456789abcdef", exact, n) == 0);
     assert(raw::serialize(b, "0123456789abcdef0123456789abcdef", exact, n + 1) == n);
+    // Queue records before preceding frames are discarded. Final diagnostics
+    // must reflect those losses, while acquisition/ring state stays at dequeue.
+    raw::Diagnostics queued = b.diagnostics;
+    queued.ecg_errors = 7;
+    queued.dropped_output_batches = 5;
+    size_t prefix =
+        raw::serialize_prefix(b, "0123456789abcdef0123456789abcdef", exact, sizeof(exact));
+    assert(prefix > 0);
+    uint32_t stale = 0;
+    for (uint64_t end_us : {UINT64_C(1000000), UINT64_C(1020000)}) {
+        assert(raw::publication(1500000, end_us, true, 1, 1) == raw::PublishDecision::stale);
+        ++stale;
+    }
+    assert(raw::publication(1500000, 1400000, true, 1, 1) == raw::PublishDecision::publish);
+    queued.mqtt_connected = true;
+    queued.mqtt_stale_discards = stale;
+    queued.mqtt_disconnected_discards = 3;
+    queued.mqtt_publish_failures = 1;
+    size_t finalized = raw::finish_serialization(queued, exact, sizeof(exact), prefix);
+    assert(finalized > prefix);
+    assert(strstr(exact, "\"mqtt_stale_discards\":2"));
+    assert(strstr(exact, "\"mqtt_disconnected_discards\":3"));
+    assert(strstr(exact, "\"mqtt_publish_failures\":1"));
+    assert(strstr(exact, "\"mqtt_connected\":true"));
+    assert(strstr(exact, "\"ecg_errors\":7"));
+    assert(strstr(exact, "\"dropped_output_batches\":5"));
+    raw::Batch expected = b;
+    expected.diagnostics = queued;
+    char complete[12288];
+    assert(raw::serialize(expected, "0123456789abcdef0123456789abcdef", complete,
+                          sizeof(complete)) == finalized);
+    assert(strcmp(exact, complete) == 0);
+    assert(raw::finish_serialization(queued, exact, finalized, prefix) == 0);
+    assert(raw::finish_serialization(queued, exact, finalized + 1, prefix) == finalized);
+    assert(raw::finish_serialization(queued, exact, sizeof(exact), 0) == 0);
+    assert(raw::finish_serialization(queued, exact, prefix, prefix) == 0);
     assert(strstr(json, "\"raw\":-128"));
     assert(strstr(json, "\"estimated\":true"));
     assert(strstr(json, "\"adc\":3210,\"leads_off\":1"));

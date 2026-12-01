@@ -17,7 +17,8 @@ class Writer {
     bool valid = true;
 
   public:
-    Writer(char *output, size_t capacity) : out(output), size(capacity) {}
+    Writer(char *output, size_t capacity, size_t offset = 0)
+        : out(output), size(capacity), pos(offset), valid(offset < capacity) {}
     void text(const char *s) {
         if (!valid)
             return;
@@ -60,7 +61,7 @@ class Writer {
     }
 };
 } // namespace
-size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
+size_t serialize_prefix(const Batch &b, const char *session, char *out, size_t size) {
     if (b.count > capacity || size == 0)
         return 0;
     Writer w(out, size);
@@ -99,8 +100,13 @@ size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
             w.text("}");
         }
     }
-    const auto &d = b.diagnostics;
     w.text("],\"diagnostics\":{");
+    return w.finish();
+}
+size_t finish_serialization(const Diagnostics &d, char *out, size_t size, size_t prefix_size) {
+    if (!prefix_size || prefix_size >= size)
+        return 0;
+    Writer w(out, size, prefix_size);
     w.counter("ecg_errors", d.ecg_errors);
     w.counter("ppg_errors", d.ppg_errors);
     w.counter("temp_errors", d.temp_errors);
@@ -137,5 +143,8 @@ size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
     w.number(d.wifi_error);
     w.text("}}\n");
     return w.finish();
+}
+size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
+    return finish_serialization(b.diagnostics, out, size, serialize_prefix(b, session, out, size));
 }
 } // namespace raw

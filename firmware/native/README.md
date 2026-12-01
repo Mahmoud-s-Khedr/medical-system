@@ -166,8 +166,8 @@ a connection generation rejects frames already being serialized. Batches assembl
 while disconnected are immediately discarded. Before publish, frames older than
 200ms are discarded. Ring overflow still counts `dropped_output_batches`.
 AD8232 presence cannot be detected from an ADC input; leads-off flags remain
-separate. Transport diagnostics are refreshed at serialization; acquisition diagnostics
-describe batch assembly.
+separate. MQTT transport diagnostics are finalized immediately before publication;
+ring losses describe dequeue order, and acquisition diagnostics describe batch assembly.
 Counters are unsigned 32-bit
 and wrap on very long runs; restart capture analysis at wrap. Session and sequence
 identify reboot boundaries and discarded output batches.
