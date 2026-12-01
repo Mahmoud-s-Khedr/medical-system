@@ -27,3 +27,5 @@ firmware/include/secrets.h
 .DS_Store
 *.swp
 *.log
+firmware/native/main/mqtt_config.h
+firmware/native/main/wifi_credentials.h

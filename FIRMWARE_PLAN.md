@@ -1,3 +1,6 @@
+> Historical Stage 1 acquisition plan. The implemented MQTT transport and raw-storage
+> continuation are documented in [raw ingestion](services/backend/RAW_INGESTION.md).
+
 # Firmware plan and progress tracking
 
 **File:** `FIRMWARE_PLAN.md` at the repository root.  

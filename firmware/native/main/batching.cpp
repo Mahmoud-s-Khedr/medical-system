@@ -22,10 +22,12 @@ void batch_task(void *) {
         batch.end_us = esp_timer_get_time();
         batch.diagnostics = diag.snapshot();
         xSemaphoreTake(output_mutex, portMAX_DELAY);
-        if (output.push(batch))
+        if (!diag.mqtt_connected.load())
+            ++diag.disconnected;
+        else if (output.push(batch))
             ++diag.batches;
         xSemaphoreGive(output_mutex);
-        xTaskNotifyGive(serial_task_handle);
+        xTaskNotifyGive(serialize_task_handle);
     }
 }
 } // namespace acquisition

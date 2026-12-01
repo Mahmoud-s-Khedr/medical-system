@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -19,6 +20,8 @@ type Subscriber struct {
 	client    paho.Client
 	topic     string
 	connected atomic.Bool
+	mu        sync.Mutex
+	closed    bool
 }
 
 func NewSubscriber(broker, clientID, topic string, ingest IngestFunc) *Subscriber {
@@ -30,12 +33,17 @@ func NewSubscriber(broker, clientID, topic string, ingest IngestFunc) *Subscribe
 		SetAutoReconnect(true).
 		SetConnectRetry(true).
 		SetConnectRetryInterval(3 * time.Second).
-		SetOrderMatters(false)
+		SetOrderMatters(true)
 
 	opts.OnConnect = func(c paho.Client) {
 		sub.connected.Store(true)
 		log.Printf("[MQTT] Connected to %s, subscribing to %s", broker, topic)
 		token := c.Subscribe(topic, 0, func(_ paho.Client, msg paho.Message) {
+			sub.mu.Lock()
+			defer sub.mu.Unlock()
+			if sub.closed {
+				return
+			}
 			var packet model.VitalsPacket
 			if err := json.Unmarshal(msg.Payload(), &packet); err != nil {
 				log.Printf("[MQTT] invalid JSON on %s: %v", msg.Topic(), err)
@@ -72,8 +80,14 @@ func NewSubscriber(broker, clientID, topic string, ingest IngestFunc) *Subscribe
 
 func (s *Subscriber) Start() {
 	// Connect asynchronously so backend HTTP/WS still starts even if Mosquitto isn't up yet.
+	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		return
+	}
+	token := s.client.Connect()
+	s.mu.Unlock()
 	go func() {
-		token := s.client.Connect()
 		token.Wait()
 		if err := token.Error(); err != nil {
 			log.Printf("[MQTT] initial connect error (will retry): %v", err)
@@ -82,7 +96,11 @@ func (s *Subscriber) Start() {
 }
 
 func (s *Subscriber) Close() {
-	if s.client != nil && s.client.IsConnected() {
+	s.mu.Lock()
+	s.closed = true
+	s.connected.Store(false)
+	s.mu.Unlock()
+	if s.client != nil {
 		s.client.Disconnect(250)
 	}
 }

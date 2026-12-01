@@ -82,7 +82,7 @@ size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
             w.counter("t_us", r.ecg.t_us);
             w.counter("adc", r.ecg.adc);
             w.key("leads_off");
-            // Lossless GPIO bit packing keeps 500Hz serial output compact.
+            // Lossless GPIO bit packing keeps 500Hz output compact.
             w.number(unsigned(r.ecg.lo_plus) | (unsigned(r.ecg.lo_minus) << 1));
             w.text("}");
         } else if (r.kind == Record::PPG) {
@@ -110,8 +110,12 @@ size_t serialize(const Batch &b, const char *session, char *out, size_t size) {
     w.counter("unknown_loss_events", d.unknown_loss_events);
     w.counter("record_drops", d.record_drops);
     w.counter("dropped_output_batches", d.dropped_output_batches);
-    w.counter("serial_serialize_max_us", d.serial_serialize_max_us);
-    w.counter("serial_write_max_us", d.serial_write_max_us);
+    w.counter("mqtt_disconnected_discards", d.mqtt_disconnected_discards);
+    w.counter("mqtt_stale_discards", d.mqtt_stale_discards);
+    w.counter("mqtt_publish_failures", d.mqtt_publish_failures);
+    w.key("mqtt_connected");
+    w.boolean(d.mqtt_connected);
+    w.text(",");
     w.key("ecg_available");
     w.boolean(d.ecg_available);
     w.text(",");

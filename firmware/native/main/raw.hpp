@@ -29,7 +29,8 @@ struct Diagnostics {
     uint32_t ecg_errors, ppg_errors, temp_errors, missed_ecg_deadlines;
     uint32_t fifo_overflow_events, ppg_lost_at_least, unknown_loss_events;
     uint32_t record_drops, dropped_output_batches;
-    uint32_t serial_serialize_max_us, serial_write_max_us;
+    uint32_t mqtt_disconnected_discards, mqtt_stale_discards, mqtt_publish_failures;
+    bool mqtt_connected;
     bool ecg_available, ppg_available, temp_available;
     bool wifi_enabled = false, wifi_connected = false;
     uint32_t wifi_disconnects = 0, wifi_reason = 0, wifi_error = 0;
@@ -56,6 +57,7 @@ template <typename T, size_t N> class Ring {
         ++size_;
         return dropped;
     }
+    size_t clear() { size_t n = size_; head = size_ = 0; return n; }
     bool pop(T &value) {
         if (!size_)
             return false;
@@ -65,6 +67,15 @@ template <typename T, size_t N> class Ring {
         return true;
     }
 };
+enum class PublishDecision { publish, disconnected, stale };
+inline PublishDecision publication(uint64_t now, uint64_t end_us, bool connected,
+                                   uint32_t frame_generation, uint32_t connection_generation) {
+    if (!connected || frame_generation != connection_generation)
+        return PublishDecision::disconnected;
+    if (now > end_us && now - end_us > 200000)
+        return PublishDecision::stale;
+    return PublishDecision::publish;
+}
 // Advance to the next future slot; return skipped deadlines, never catch up.
 inline uint64_t advance_deadline(uint64_t now, uint64_t &deadline) {
     const uint64_t missed = (now - deadline) / 2000;

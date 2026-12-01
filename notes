@@ -1,0 +1,31 @@
+Project notes
+=============
+
+Serial output from the ESP32
+---------------------------
+Sending readings through the serial port means the ESP32 sends sensor data
+as text to a computer through a wired connection, usually the board's
+USB-to-UART connection:
+
+Sensor -> ESP32 -> USB cable -> Computer
+
+A serial monitor on the computer displays the incoming text. For example,
+a record inside an output batch can look like:
+
+{"type":"ecg","t_us":100000,"adc":2048,"leads_off":0}
+
+This means that at 100,000 microseconds after startup, the ECG ADC reading
+was 2048 and neither electrode-disconnection flag was active.
+
+The firmware continuously sends batches of readings as newline-delimited
+JSON (one JSON batch per line). A computer program can read and save these
+batches or forward them to the backend.
+
+Currently, sensor data leaves the board through serial. Optional Wi-Fi
+connection does not send sensor readings over the network; MQTT transmission
+has not been implemented yet.
+
+Notes convention
+----------------
+Whenever you ask me to note something, append it to this file while preserving
+the existing notes.

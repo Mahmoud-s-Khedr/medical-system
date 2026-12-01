@@ -36,14 +36,14 @@ for sensor, kind in (('ppg','ppg'),('temp','temperature')):
             absent=True
             assert not any(r['type']==kind for r in current['records']), f'fabricated {kind}'
     assert absent and rows[-1]['diagnostics'][sensor+'_available'], f'{sensor} did not recover'
-# Serial and I2C stalls must leave the ECG task running. Output loss creates a
+# MQTT output and I2C stalls (also supports historical serial fixtures) must leave the ECG task running. Output loss creates a
 # capture gap at 4s; the 3s I2C stall should leave a continuous ECG stream.
 ecg=[r['t_us'] for r in records if r['type']=='ecg' and 3050000<r['t_us']<3450000]
 assert len(ecg)>180, 'I2C stall blocked ECG'
 assert max(b-a for a,b in zip(ecg,ecg[1:]))<10000, 'ECG gap during I2C stall'
 # The oldest output batches are intentionally discarded at 4s. The newest
 # queued readings from the latter part of that stall must still exist.
-serial_ecg=[r['t_us'] for r in records if r['type']=='ecg' and 4350000<r['t_us']<4450000]
-assert len(serial_ecg)>=40, 'stalled output blocked ECG acquisition'
-assert max(b-a for a,b in zip(serial_ecg,serial_ecg[1:]))<10000, 'ECG gap during output stall'
+output_ecg=[r['t_us'] for r in records if r['type']=='ecg' and 4350000<r['t_us']<4450000]
+assert len(output_ecg)>=40, 'stalled output blocked ECG acquisition'
+assert max(b-a for a,b in zip(output_ecg,output_ecg[1:]))<10000, 'ECG gap during output stall'
 print(json.dumps(result,indent=2))

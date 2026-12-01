@@ -49,10 +49,14 @@ func main() {
 		return nil
 	}
 
+	var rawSub *mqtt.RawSubscriber
 	var mqttSub *mqtt.Subscriber
 	if cfg.MQTTEnabled {
 		mqttSub = mqtt.NewSubscriber(cfg.MQTTBroker, cfg.MQTTClient, cfg.MQTTTopic, ingest)
 		mqttSub.Start()
+		rawSub = mqtt.NewRawSubscriber(cfg.MQTTBroker, cfg.MQTTClient+"-raw", store)
+		rawSub.Start()
+		defer rawSub.Close()
 		defer mqttSub.Close()
 	}
 
@@ -61,8 +65,13 @@ func main() {
 	}
 
 	srv := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           api.NewHandler(store, hub, ingest, mqttConnected),
+		Addr: cfg.HTTPAddr,
+		Handler: api.NewHandler(store, hub, ingest, mqttConnected, func() mqtt.RawHealth {
+			if rawSub != nil {
+				return rawSub.Health()
+			}
+			return mqtt.RawHealth{}
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

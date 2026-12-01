@@ -2,8 +2,8 @@
 
 This is the sole firmware implementation. It uses native ESP-IDF **release tag v5.5**
 (commit `8c750b088c7cd857d079c0eeb495da199b359461`). Optional Wi-Fi station
-connection is available for development testing. Sensor data still goes only to
-serial; MQTT and physiological metrics remain deferred.
+connection carries raw sensor batches over MQTT. No sensor JSON is emitted over
+UART. Physiological metrics remain deferred.
 
 ## Build and flash
 
@@ -25,8 +25,7 @@ The build script checks the exact release tag and clean SDK checkout. CMake
 also rejects SDK versions other than 5.5.0. Build artifacts and generated
 `sdkconfig` are ignored. Checked-in `sdkconfig.defaults` selects ESP32-S3,
 8MB QIO flash, quad PSRAM at 40MHz (N8R2), an optimized 80MHz single-core CPU build,
-a 500Hz RTOS tick, and UART0 at
-921600 baud, 8N1. Hardware I2C requires suitable external pull-ups; the weak
+a 500Hz RTOS tick, and the SDK console at 921600 baud (boot messages only). Hardware I2C requires suitable external pull-ups; the weak
 internal pull-ups are enabled too. Monitor the board's UART bridge, not USB CDC.
 
 | Signal | GPIO |
@@ -58,18 +57,44 @@ or disconnection, without waiting in acquisition tasks. Initialization errors
 leave acquisition running and require a reboot after the cause is fixed. NVS
 initialization never automatically erases device data.
 
-Serial `diagnostics` includes additive fields: `wifi_enabled` means an SSID was
+MQTT batch `diagnostics` includes additive fields: `wifi_enabled` means an SSID was
 configured, `wifi_connected` means DHCP supplied an IPv4 address, and
 `wifi_disconnects` counts disconnection events including failed attempts.
 `wifi_reason` is the last ESP-IDF Wi-Fi disconnect reason (cleared on getting an
 IP); `wifi_error` is an ESP-IDF initialization/connect error code, zero if none
 or after getting an IP. Neither field is an acquisition loss counter.
-Only the serial task writes these diagnostics; Wi-Fi callbacks do not write UART.
+Diagnostics are serialized with raw batches; Wi-Fi callbacks do not write UART.
 
 The saved validation captures predate Wi-Fi support. Acquisition timing with
 Wi-Fi enabled needs fresh simulator and physical-board checks, including wrong
-credentials, router outages, and reconnection while sampling. MQTT transmission,
-BLE provisioning, and enrollment are still deferred.
+credentials, router outages, and reconnection while sampling. BLE provisioning and enrollment remain deferred.
+
+## Development MQTT
+
+Copy `main/mqtt_config.example.h` to the ignored `main/mqtt_config.h` and set:
+
+```cpp
+#define RAW_MQTT_BROKER_URI "mqtt://192.168.1.10:1883"
+```
+
+Use the broker host's LAN address, reachable from the ESP32. An absent header or
+empty URI disables MQTT while acquisition continues and counts disconnected
+batch discards. Rebuild and flash after changing either local header.
+The stable device ID is `esp32-` followed by the factory MAC's 12 lowercase hex
+digits; each boot retains its separate random session ID. MQTT 3.1.1 publishes
+schema-version-1 JSON at 20ms batch cadence on `health/<device_id>/raw`, QoS 0,
+non-retained. The client reconnects automatically; network operations have a
+one-second timeout and a full-frame output buffer avoids fragmentation. No
+offline outbox is used. QoS 0 publish success is a local send result, not a broker
+or backend acknowledgement; outages can lose data. See
+[ESP-MQTT delivery behavior](https://docs.espressif.com/projects/esp-mqtt/en/latest/esp32).
+
+Follow [backend and broker setup](../../services/backend/RAW_INGESTION.md) for
+startup, replay, inspection endpoints, and SQLite queries. When the board arrives,
+check broker outages/reconnects, wrong Wi-Fi credentials, router restart, stale
+and disconnected discard counters, bounded memory under blocked publishing, and
+500Hz acquisition timing under network load. Verify no sensor JSON on UART.
+Physical radio operation and timing remain unverified until then.
 
 ## Modules and scheduling
 
@@ -79,7 +104,9 @@ BLE provisioning, and enrollment are still deferred.
   and a separate priority-5 I2C task polling the FIFO roughly every 10ms.
 - `batching.cpp`: priority-6 task assembling a batch every 20ms.
 - `raw.hpp` / `raw.cpp`: typed records, ten-element oldest-discard ring, JSON.
-- `serial.cpp`: priority-2 task notified by batch assembly, with no idle polling; only this task writes acquisition JSON to UART.
+- `mqtt.cpp`: separate priority-2 serialization and publish tasks, plus priority-1
+  MQTT client/setup tasks. Serialization consumes the ten-batch ring; publishing
+  consumes a one-frame queue. No network call holds the output mutex.
 
 Tasks use preemptive priorities on one core; ECG acquisition does not need a
 second active CPU. The ECG task reads actual ADC data even when either leads-off input is high.
@@ -90,14 +117,13 @@ once per second without catch-up. A 256-record nonblocking ingress queue separat
 acquisition from batching; a full ingress queue drops the new record and reports
 its exact count. Batch capacity is 64 records; excess records are also counted.
 The ten-batch output ring drops its oldest batch when full. ECG does not take the
-output mutex, perform I2C, serialize, or wait for serial consumption.
+output mutex, perform I2C, serialize, or wait for MQTT consumption.
 
-## Serial contract (schema version 1)
+## MQTT contract (schema version 1)
 
-Each JSON line contains `session_id` (random 128-bit boot ID encoded as 32 hex
+Each JSON message contains `session_id` (random 128-bit boot ID encoded as 32 hex
 characters), monotonically increasing `sequence` starting at zero, `end_us`,
-`config`, `records`, and cumulative `diagnostics`. Bootloader text can precede
-the first JSON line. All record timestamps are 64-bit monotonic microseconds
+`config`, `records`, and cumulative `diagnostics`. SDK bootloader text may remain on UART; sensor JSON goes only to MQTT. All record timestamps are 64-bit monotonic microseconds
 since boot, not wall-clock time. Ordering is per sensor: interleaved sensor
 records need not be globally sorted, and a FIFO record can refer to an earlier
 batch's time window. `end_us` marks completion of record collection.
@@ -132,13 +158,17 @@ observed overflow the driver discards the ambiguous buffered FIFO and restarts
 timestamp estimation; that discard is included in the unknown-loss episode, not
 claimed as an exact sample count. Error counters are separate per sensor;
 `*_available` is initialization/communication status, not a clinical validity flag.
-`serial_serialize_max_us` and `serial_write_max_us` report measured maximum
-output-task durations. The UART driver uses a bounded 4096-byte TX buffer
-to keep the peripheral fed between task wake-ups, in addition to the ten-batch
-application ring and one in-flight batch. The configured UART baud is checked
-at startup. AD8232 presence cannot be detected from an ADC input; leads-off flags remain
-separate. Output loss is captured at dequeue so it accompanies sequence gaps.
-Other diagnostics describe batch assembly time. Counters are unsigned 32-bit
+`mqtt_connected` reports broker connection state. `mqtt_disconnected_discards`,
+`mqtt_stale_discards`, and `mqtt_publish_failures` replace serial timing counters.
+The output ring holds ten batches; a one-frame queue and one in-flight frame in
+each worker are also bounded. Disconnection clears pending ring and queued frames;
+a connection generation rejects frames already being serialized. Batches assembled
+while disconnected are immediately discarded. Before publish, frames older than
+200ms are discarded. Ring overflow still counts `dropped_output_batches`.
+AD8232 presence cannot be detected from an ADC input; leads-off flags remain
+separate. Transport diagnostics are refreshed at serialization; acquisition diagnostics
+describe batch assembly.
+Counters are unsigned 32-bit
 and wrap on very long runs; restart capture analysis at wrap. Session and sequence
 identify reboot boundaries and discarded output batches.
 
@@ -149,6 +179,7 @@ firmware/tools/test-host.sh
 bash firmware/chips/build_chips.sh
 # After building nominal firmware; requires Wokwi CLI and its CI credential:
 export WOKWI_CLI_TOKEN='your-ci-token'
+export RAW_TEST_DEVICE_ID='esp32-<simulator-factory-mac>'
 firmware/tools/test-wokwi.sh
 ```
 
@@ -159,16 +190,16 @@ include sensor disconnection, leads-off, and signed temperature input. The PPG
 model generates configured rates, preserves complete red/IR pairs across reads,
 and models FIFO full/overflow saturation. ECG analog updates run at 1kHz.
 
-`test-wokwi.sh` saves captures and measured summaries under
-`native/build/captures/`. It runs a 61-second nominal session, then builds separate
-fault firmware with `CONFIG_RAW_TEST_STALLS=y`: an approximately 25ms ECG task stall (rounded up to an RTOS tick) at 2s,
-a 500ms I2C stall at 3s, and a 500ms output-task stall at 4s. This tests a stalled output task
-without blocking ECG. UART flow control is disabled; loss inside a host receive
-buffer cannot be detected by the firmware. `scenarios/failures.yaml` also switches
-leads-off, disconnects/reconnects each I2C sensor separately, and sets a negative
-temperature. These test delays are disabled in normal builds. The fault validator
-requires reported losses, independent missing-sensor states, recovery, raw values
-during leads-off, and continuing ECG during the I2C stall.
+`test-wokwi.sh` captures MQTT using `mosquitto_sub`, never UART. Configure the
+local Wi-Fi and broker headers, provide simulator networking to the broker, and
+set `RAW_TEST_DEVICE_ID` to the simulator's MAC-derived identity. `MQTT_HOST` and
+`MQTT_PORT` select the capture broker. The script runs nominal and separate fault
+builds. `CONFIG_RAW_TEST_STALLS=y` injects approximately 25ms ECG delay at 2s,
+500ms I2C delay at 3s, and 500ms MQTT consumer delay at 4s. The ring then drops
+oldest batches and the publisher rejects stale frames while ECG continues.
+`scenarios/failures.yaml` also changes leads-off, sensor availability, and signed
+temperature. These delays are disabled in normal builds. New networked simulator
+captures remain pending; the saved serial captures are historical fixtures.
 
 For an independent capture:
 

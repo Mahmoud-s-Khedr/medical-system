@@ -53,3 +53,18 @@ class CaptureTests(unittest.TestCase):
         with self.assertRaises(AssertionError):check(rows)
     def test_nominal_detects_bad_rate(self):
         with self.assertRaises(AssertionError):check(fixture(),nominal=True)
+
+    def test_mqtt_discard_gap(self):
+        rows=fixture()
+        for b in rows:
+            b['diagnostics'].update(mqtt_connected=True, mqtt_disconnected_discards=20,
+                                    mqtt_stale_discards=0, mqtt_publish_failures=0)
+        for b in rows[1:]:
+            b['sequence']+=2
+            b['diagnostics']['mqtt_stale_discards']=2
+        check(rows)
+    def test_mqtt_counter_regression(self):
+        rows=fixture()
+        for i,b in enumerate(rows):
+            b['diagnostics']['mqtt_disconnected_discards']=3-i
+        with self.assertRaises(AssertionError): check(rows)

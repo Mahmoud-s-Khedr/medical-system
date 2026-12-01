@@ -64,6 +64,20 @@ int main() {
         snprintf(expected, sizeof(expected), "\"leads_off\":%u", i);
         assert(strstr(exact, expected) && strstr(exact, "\"adc\":3210"));
     }
+    assert(raw::publication(200000, 0, true, 1, 1) == raw::PublishDecision::publish);
+    assert(raw::publication(200001, 0, true, 1, 1) == raw::PublishDecision::stale);
+    assert(raw::publication(1, 2, true, 1, 1) == raw::PublishDecision::publish);
+    assert(raw::publication(100, 100, false, 1, 1) == raw::PublishDecision::disconnected);
+    assert(raw::publication(100, 100, true, 1, 2) == raw::PublishDecision::disconnected);
+    assert(strstr(json, "mqtt_disconnected_discards"));
+    assert(!strstr(json, "serial_"));
+    // A blocked output consumer cannot grow the ring beyond ten batches.
+    for (unsigned i = 0; i < 250; i++) {
+        b.sequence = i;
+        queue.push(b);
+    }
+    assert(queue.clear() == 10);
+    assert(!queue.pop(unused));
     char tiny[8];
     assert(raw::serialize(b, "test", tiny, sizeof(tiny)) == 0);
     b.count = raw::capacity;

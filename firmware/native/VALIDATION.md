@@ -1,4 +1,9 @@
-# Stage 1 validation evidence
+# Historical Stage 1 validation evidence
+
+These are serial acquisition fixtures from before MQTT. They are retained as
+backend replay inputs and do not prove the new firmware publishes over MQTT.
+See [raw ingestion verification](../../services/backend/RAW_INGESTION.md#verification)
+for the current broker tests.
 
 These captures and manifest describe the acquisition baseline before optional
 development Wi-Fi was added. They do not validate Wi-Fi connection/reconnection
@@ -126,5 +131,5 @@ runs are excluded from acceptance evidence.
 - Real N8R2 board flash/PSRAM operation, ADC timing/calibration, I2C electrical
   behavior, oscillator drift, signal quality, and all physical acceptance checks.
 - Wokwi does not establish physiological accuracy or hardware acceptance.
-- Networking, enrollment, authentication, security, and physiological calculations
-  remain deferred as specified in the approved plan.
+- Physical Wi-Fi/MQTT operation and acquisition timing under network load are
+  pending. Enrollment, authentication, TLS, and physiological calculations remain deferred.

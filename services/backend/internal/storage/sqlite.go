@@ -97,7 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(id DESC);
 	if _, err := s.db.Exec(schema); err != nil {
 		return fmt.Errorf("migrate sqlite: %w", err)
 	}
-	return nil
+	return s.migrateRaw()
 }
 
 func (s *Store) SaveVitals(ctx context.Context, p *model.VitalsPacket) error {

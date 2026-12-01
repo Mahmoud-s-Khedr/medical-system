@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev:broker": "docker compose up -d mosquitto",
-    "dev:backend": "cd services/backend && go run ./cmd/server",
+    "dev:backend": "bash scripts/dev-backend.sh",
     "dev:web": "pnpm --filter @medical/web dev",
     "dev:mobile": "pnpm --filter @medical/mobile start",
     "build:shared": "pnpm --filter @medical/shared build",

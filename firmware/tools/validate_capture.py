@@ -9,7 +9,8 @@ import statistics
 
 COUNTERS = ('ecg_errors', 'ppg_errors', 'temp_errors', 'missed_ecg_deadlines',
             'fifo_overflow_events', 'ppg_lost_at_least', 'unknown_loss_events',
-            'record_drops', 'dropped_output_batches', 'serial_serialize_max_us', 'serial_write_max_us')
+            'record_drops', 'dropped_output_batches')
+MQTT_COUNTERS = ('mqtt_disconnected_discards', 'mqtt_stale_discards', 'mqtt_publish_failures')
 CONFIG = dict(ecg_hz=500, adc_bits=12, adc_atten_db=12, ppg_hz=100,
               fifo_averaging=1, pulse_width_us=411, range_na=4096, red_led=31,
               ir_led=31, temperature_hz=1, temperature_lsb_c=1/256,
@@ -27,7 +28,7 @@ def validate(lines, min_seconds=59, expect_gaps=False, nominal=False):
         try:
             b = json.loads(line)
         except json.JSONDecodeError:
-            # A simulator timeout / stopped UART capture can cut the final line.
+            # A simulator timeout / stopped JSONL capture can cut the final line.
             # Never accept malformed complete lines or corruption in the middle.
             if index == len(lines)-1 and not line.endswith('\n'):
                 truncated += 1
@@ -40,10 +41,10 @@ def validate(lines, min_seconds=59, expect_gaps=False, nominal=False):
         assert type(b['sequence']) is int and b['sequence'] >= 0
         assert type(b['end_us']) is int and b['end_us'] > 0
         s = sessions.setdefault(sid, dict(first=b['end_us'], last=0, seq=-1,
-                    previous={}, times=collections.defaultdict(list), gaps=0,
+                    initial=b['diagnostics'], previous={}, times=collections.defaultdict(list), gaps=0,
                     leads=set(), unavailable=set(), batches=0))
         d = b['diagnostics']
-        for key in COUNTERS:
+        for key in COUNTERS + tuple(k for k in MQTT_COUNTERS if k in d):
             assert type(d[key]) is int and d[key] >= s['previous'].get(key, 0), key
         for sensor in ('ecg', 'ppg', 'temp'):
             assert type(d[sensor+'_available']) is bool
@@ -52,7 +53,7 @@ def validate(lines, min_seconds=59, expect_gaps=False, nominal=False):
         assert b['sequence'] > s['seq'], 'sequence ordering'
         if s['seq'] >= 0:
             lost = b['sequence'] - s['seq'] - 1
-            assert lost <= d['dropped_output_batches'] - s['previous']['dropped_output_batches'], 'unreported output gap'
+            assert lost <= sum(d.get(k, 0) - s['previous'].get(k, 0) for k in ('dropped_output_batches',) + MQTT_COUNTERS), 'unreported output gap'
             s['gaps'] += lost
         assert b['end_us'] > s['last'], 'batch ordering'
         assert isinstance(b['records'], list) and len(b['records']) <= 64
@@ -85,8 +86,9 @@ def validate(lines, min_seconds=59, expect_gaps=False, nominal=False):
         if expect_gaps:
             assert any(s['previous'][k] for k in ('missed_ecg_deadlines','fifo_overflow_events','unknown_loss_events','record_drops','dropped_output_batches')), 'no reported induced gaps'
         if nominal:
-            for key in COUNTERS[:-2]:
-                assert s['previous'][key] == 0, f'nominal run reported {key}'
+            for key in COUNTERS + tuple(k for k in MQTT_COUNTERS if k in s['previous']):
+                expected = s['initial'].get(key, 0) if key == 'mqtt_disconnected_discards' else 0
+                assert s['previous'][key] == expected, f'nominal run reported {key}'
         measured = {}
         for kind, hz in (('ecg',500),('ppg',100),('temperature',1)):
             ts = s['times'][kind]

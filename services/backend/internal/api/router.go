@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"medical-system/backend/internal/model"
+	"medical-system/backend/internal/mqtt"
 	"medical-system/backend/internal/storage"
 	"medical-system/backend/internal/ws"
 )
@@ -16,6 +17,7 @@ type Server struct {
 	hub           *ws.Hub
 	ingest        func(ctx context.Context, p model.VitalsPacket) error
 	mqttConnected func() bool
+	rawHealth     func() mqtt.RawHealth
 }
 
 func NewHandler(
@@ -23,6 +25,7 @@ func NewHandler(
 	hub *ws.Hub,
 	ingest func(ctx context.Context, p model.VitalsPacket) error,
 	mqttConnected func() bool,
+	rawHealth ...func() mqtt.RawHealth,
 ) http.Handler {
 	s := &Server{
 		store:         store,
@@ -31,7 +34,12 @@ func NewHandler(
 		mqttConnected: mqttConnected,
 	}
 
+	if len(rawHealth) > 0 {
+		s.rawHealth = rawHealth[0]
+	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/raw/devices", s.handleRawDevices)
+	mux.HandleFunc("GET /api/v1/raw/devices/{deviceId}/batches", s.handleRawBatches)
 	mux.HandleFunc("GET /api/v1/health", s.handleHealth)
 	mux.HandleFunc("GET /api/v1/devices", s.handleListDevices)
 	mux.HandleFunc("GET /api/v1/devices/{deviceId}/vitals", s.handleDeviceVitals)
@@ -44,7 +52,12 @@ func NewHandler(
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
+	raw := mqtt.RawHealth{}
+	if s.rawHealth != nil {
+		raw = s.rawHealth()
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
+		"raw":            raw,
 		"status":         "ok",
 		"mqtt_connected": s.mqttConnected(),
 	})
@@ -130,4 +143,38 @@ func withCORS(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) handleRawDevices(w http.ResponseWriter, r *http.Request) {
+	d, err := s.store.ListRawDevices(r.Context())
+	if err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, d)
+}
+func (s *Server) handleRawBatches(w http.ResponseWriter, r *http.Request) {
+	after := int64(0)
+	limit := 100
+	var err error
+	if v := r.URL.Query().Get("after_id"); v != "" {
+		after, err = strconv.ParseInt(v, 10, 64)
+		if err != nil || after < 0 {
+			writeError(w, 400, "invalid after_id")
+			return
+		}
+	}
+	if v := r.URL.Query().Get("limit"); v != "" {
+		limit, err = strconv.Atoi(v)
+		if err != nil || limit <= 0 {
+			writeError(w, 400, "invalid limit")
+			return
+		}
+	}
+	batches, err := s.store.RawBatches(r.Context(), r.PathValue("deviceId"), after, limit)
+	if err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, batches)
 }
