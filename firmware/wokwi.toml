@@ -1,0 +1,18 @@
+[wokwi]
+version = 1
+firmware = 'native/build/flasher_args.json'
+elf = 'native/build/medical_raw.elf'
+
+# Custom virtual medical sensor chips (compiled to WebAssembly in chips/)
+[[chip]]
+name = 'max30205'
+binary = 'chips/max30205.chip.wasm'
+
+[[chip]]
+name = 'ad8232'
+binary = 'chips/ad8232.chip.wasm'
+
+[[chip]]
+name = 'max30101'
+binary = 'chips/max30101.chip.wasm'
+

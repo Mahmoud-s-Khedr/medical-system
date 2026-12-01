@@ -1,0 +1,45 @@
+name: Raw acquisition leads-off and independent I2C failures
+version: 1
+author: medical-system
+steps:
+  - delay: 6s
+  - set-control:
+      part-id: ad8232
+      name: leadsOff
+      value: 1
+  - delay: 2s
+  - set-control:
+      part-id: ad8232
+      name: leadsOff
+      value: 0
+  - delay: 2s
+  - set-control:
+      part-id: max30101
+      name: connected
+      value: 0
+  - delay: 5s
+  - set-control:
+      part-id: max30101
+      name: connected
+      value: 1
+  - delay: 5s
+  - set-control:
+      part-id: max30205
+      name: connected
+      value: 0
+  - delay: 5s
+  - set-control:
+      part-id: max30205
+      name: connected
+      value: 1
+  - delay: 5s
+  - set-control:
+      part-id: max30205
+      name: temperature
+      value: -0.5
+  - delay: 5s
+  - set-control:
+      part-id: max30205
+      name: temperature
+      value: 36.8
+  - delay: 26s

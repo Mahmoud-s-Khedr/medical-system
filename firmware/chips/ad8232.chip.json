@@ -1,0 +1,29 @@
+{
+  "name": "AD8232 Single-Lead ECG Monitor",
+  "author": "ESP32-S3 Health Monitor",
+  "pins": [
+    "3V3",
+    "GND",
+    "OUT",
+    "LO_PLUS",
+    "LO_MINUS"
+  ],
+  "controls": [
+    {
+      "id": "heartRate",
+      "label": "ECG Heart Rate (BPM)",
+      "type": "range",
+      "min": 40,
+      "max": 180,
+      "step": 1
+    },
+    {
+      "id": "leadsOff",
+      "label": "Leads Off (0=OK, 1=Off)",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    }
+  ]
+}

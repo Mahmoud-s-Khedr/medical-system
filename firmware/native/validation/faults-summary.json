@@ -1,0 +1,67 @@
+{
+  "ignored_boot_lines": 33,
+  "truncated_final_lines": 1,
+  "sessions": {
+    "e189c3f3a61fef85cb6ef3c37a96c501": {
+      "duration_s": 60.500012,
+      "batches": 3010,
+      "sequence_gaps": 16,
+      "measured": {
+        "ecg": {
+          "count": 30089,
+          "hz": 497.1745422707585,
+          "min_interval_us": 1543,
+          "median_interval_us": 2000.0,
+          "max_interval_us": 322000,
+          "max_deviation_us": 320000.0
+        },
+        "ppg": {
+          "count": 5361,
+          "hz": 88.61852010345022,
+          "min_interval_us": 9970,
+          "median_interval_us": 10000.0,
+          "max_interval_us": 6064035,
+          "max_deviation_us": 6054035.0
+        },
+        "temperature": {
+          "count": 54,
+          "hz": 0.8895767536474115,
+          "min_interval_us": 1005232,
+          "median_interval_us": 1010001,
+          "max_interval_us": 7040701,
+          "max_deviation_us": 6040701.0
+        }
+      },
+      "diagnostics": {
+        "ecg_errors": 0,
+        "ppg_errors": 3,
+        "temp_errors": 3,
+        "missed_ecg_deadlines": 11,
+        "fifo_overflow_events": 1,
+        "ppg_lost_at_least": 19,
+        "unknown_loss_events": 2,
+        "record_drops": 0,
+        "dropped_output_batches": 16,
+        "serial_serialize_max_us": 4258,
+        "serial_write_max_us": 12639,
+        "ecg_available": true,
+        "ppg_available": true,
+        "temp_available": true
+      },
+      "leads_states": [
+        [
+          false,
+          false
+        ],
+        [
+          true,
+          false
+        ]
+      ],
+      "unavailable_sensors": [
+        "ppg",
+        "temp"
+      ]
+    }
+  }
+}

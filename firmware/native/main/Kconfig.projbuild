@@ -1,0 +1,9 @@
+menu "Raw acquisition validation"
+config RAW_TEST_STALLS
+    bool "Inject one-off acquisition/output stalls (simulation tests only)"
+    default n
+    help
+        Delays ECG approximately 25ms (rounded up to a tick) at 2s, I2C 500ms at 3s, and serial 500ms at 4s.
+        Used to validate deadlines, FIFO overflow, and oldest-batch discard.
+        Never enable for real acquisition.
+endmenu

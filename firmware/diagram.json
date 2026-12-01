@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "author": "ESP32-S3 Health Monitor",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "flashSize": "8"
+      }
+    },
+    {
+      "type": "chip-max30205",
+      "id": "max30205",
+      "top": -40,
+      "left": -220,
+      "attrs": {
+        "temperature": "36.8"
+      }
+    },
+    {
+      "type": "chip-max30101",
+      "id": "max30101",
+      "top": 60,
+      "left": -220,
+      "attrs": {
+        "fingerPresent": "1",
+        "heartRate": "74",
+        "spo2": "98.5"
+      }
+    },
+    {
+      "type": "chip-ad8232",
+      "id": "ad8232",
+      "top": 170,
+      "left": -220,
+      "attrs": {
+        "heartRate": "74",
+        "leadsOff": "0"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_status",
+      "top": 20,
+      "left": 180,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_led",
+      "top": 80,
+      "left": 175,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+
+    ["max30205:VCC", "esp:3V3.1", "red", ["v0"]],
+    ["max30205:GND", "esp:GND.1", "black", ["v0"]],
+    ["max30205:SDA", "esp:8", "blue", ["v0"]],
+    ["max30205:SCL", "esp:9", "purple", ["v0"]],
+
+    ["max30101:VIN", "esp:3V3.1", "red", ["v0"]],
+    ["max30101:GND", "esp:GND.1", "black", ["v0"]],
+    ["max30101:SDA", "esp:8", "blue", ["v0"]],
+    ["max30101:SCL", "esp:9", "purple", ["v0"]],
+
+    ["ad8232:3V3", "esp:3V3.1", "red", ["v0"]],
+    ["ad8232:GND", "esp:GND.1", "black", ["v0"]],
+    ["ad8232:OUT", "esp:4", "green", ["v0"]],
+    ["ad8232:LO_PLUS", "esp:5", "orange", ["v0"]],
+    ["ad8232:LO_MINUS", "esp:6", "yellow", ["v0"]],
+
+    ["esp:2", "r_led:1", "green", ["v0"]],
+    ["r_led:2", "led_status:A", "green", ["v0"]],
+    ["led_status:C", "esp:GND.2", "black", ["v0"]]
+  ],
+  "dependencies": {}
+}

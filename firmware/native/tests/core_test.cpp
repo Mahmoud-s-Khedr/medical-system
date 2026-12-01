@@ -1,0 +1,47 @@
+#include "raw.hpp"
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+int main() {
+    uint64_t deadline=2000;
+    assert(raw::advance_deadline(2100,deadline)==0 && deadline==4000);
+    assert(raw::advance_deadline(14500,deadline)==5 && deadline==16000);
+    assert(raw::advance_deadline(16000,deadline)==0 && deadline==18000);
+    uint8_t negative[]={0xff,0x80}, positive[]={0x24,0x80};
+    assert(raw::decode_temperature(negative)==-128);
+    assert(raw::decode_temperature(positive)==9344);
+    uint8_t pair[]={0x01,0x23,0x45,0x02,0x67,0x89};
+    assert(raw::decode18(pair)==0x12345 && raw::decode18(pair+3)==0x26789);
+    raw::Ring<raw::Batch,10> queue;
+    raw::Batch b={}; b.end_us=UINT64_C(5000000000); b.count=3;
+    b.records[0].kind=raw::Record::ECG; b.records[0].ecg={b.end_us-2000,3210,true,false};
+    b.records[1].kind=raw::Record::PPG; b.records[1].ppg={b.end_us-1000,raw::decode18(pair),raw::decode18(pair+3)};
+    b.records[2].kind=raw::Record::TEMP; b.records[2].temp={b.end_us,-128};
+    unsigned drops=0;
+    for(unsigned i=0;i<15;i++) { b.sequence=i; drops+=queue.push(b); }
+    assert(drops==5);
+    for(unsigned i=5;i<15;i++) { assert(queue.pop(b) && b.sequence==i); }
+    raw::Batch unused; assert(!queue.pop(unused));
+    char json[12288];
+    size_t n=raw::serialize(b,"0123456789abcdef0123456789abcdef",json,sizeof(json));
+    assert(n>0);
+    char exact[12288];
+    assert(raw::serialize(b,"0123456789abcdef0123456789abcdef",exact,n)==0);
+    assert(raw::serialize(b,"0123456789abcdef0123456789abcdef",exact,n+1)==n);
+    assert(strstr(json,"\"raw\":-128")); assert(strstr(json,"\"estimated\":true"));
+    assert(strstr(json,"\"adc\":3210,\"leads_off\":1"));
+    puts(json);
+    raw::Batch flags={};flags.count=1;flags.records[0].kind=raw::Record::ECG;
+    const bool plus[]={false,true,false,true};
+    const bool minus[]={false,false,true,true};
+    for(unsigned i=0;i<4;i++) {
+        flags.records[0].ecg={100,3210,plus[i],minus[i]};
+        assert(raw::serialize(flags,"0123456789abcdef0123456789abcdef",exact,sizeof(exact))>0);
+        char expected[32];snprintf(expected,sizeof(expected),"\"leads_off\":%u",i);
+        assert(strstr(exact,expected) && strstr(exact,"\"adc\":3210"));
+    }
+    char tiny[8]; assert(raw::serialize(b,"test",tiny,sizeof(tiny))==0);
+    b.count=raw::capacity;
+    for(auto& r:b.records) { r.kind=raw::Record::ECG; r.ecg={UINT64_MAX,4095,true,true}; }
+    assert(raw::serialize(b,"0123456789abcdef0123456789abcdef",json,sizeof(json))>0);
+}

@@ -1,0 +1,28 @@
+{
+  "name": "MAX30205 Body Temperature Sensor",
+  "author": "ESP32-S3 Health Monitor",
+  "pins": [
+    "VCC",
+    "GND",
+    "SDA",
+    "SCL"
+  ],
+  "controls": [
+    {
+      "id": "temperature",
+      "label": "Body Temp (\u00b0C)",
+      "type": "range",
+      "min": -10,
+      "max": 50,
+      "step": 0.1
+    },
+    {
+      "id": "connected",
+      "label": "I2C connected",
+      "type": "range",
+      "min": 0,
+      "max": 1,
+      "step": 1
+    }
+  ]
+}
