@@ -71,7 +71,12 @@ size_t serialize(const Batch& b,const char* session,char* out,size_t size) {
     w.counter("serial_write_max_us",d.serial_write_max_us);
     w.key("ecg_available");w.boolean(d.ecg_available);w.text(",");
     w.key("ppg_available");w.boolean(d.ppg_available);w.text(",");
-    w.key("temp_available");w.boolean(d.temp_available);w.text("}}\n");
+    w.key("temp_available");w.boolean(d.temp_available);w.text(",");
+    w.key("wifi_enabled");w.boolean(d.wifi_enabled);w.text(",");
+    w.key("wifi_connected");w.boolean(d.wifi_connected);w.text(",");
+    w.counter("wifi_disconnects",d.wifi_disconnects);
+    w.counter("wifi_reason",d.wifi_reason);
+    w.key("wifi_error");w.number(d.wifi_error);w.text("}}\n");
     return w.finish();
 }
 }

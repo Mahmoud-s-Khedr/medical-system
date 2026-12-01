@@ -30,7 +30,16 @@ int main() {
     assert(raw::serialize(b,"0123456789abcdef0123456789abcdef",exact,n+1)==n);
     assert(strstr(json,"\"raw\":-128")); assert(strstr(json,"\"estimated\":true"));
     assert(strstr(json,"\"adc\":3210,\"leads_off\":1"));
+    assert(strstr(json,"\"wifi_enabled\":false,\"wifi_connected\":false"));
     puts(json);
+    b.diagnostics.wifi_enabled=true;
+    b.diagnostics.wifi_connected=true;
+    b.diagnostics.wifi_disconnects=UINT32_MAX;
+    b.diagnostics.wifi_reason=201;
+    b.diagnostics.wifi_error=257;
+    assert(raw::serialize(b,"0123456789abcdef0123456789abcdef",exact,sizeof(exact))>0);
+    assert(strstr(exact,"\"wifi_enabled\":true,\"wifi_connected\":true"));
+    assert(strstr(exact,"\"wifi_disconnects\":4294967295,\"wifi_reason\":201,\"wifi_error\":257"));
     raw::Batch flags={};flags.count=1;flags.records[0].kind=raw::Record::ECG;
     const bool plus[]={false,true,false,true};
     const bool minus[]={false,false,true,true};

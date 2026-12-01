@@ -11,10 +11,14 @@ struct Counters {
     std::atomic<uint32_t> overflow{0}, ppg_lost{0}, unknown{0}, records{0}, batches{0};
     std::atomic<uint32_t> serialize_max{0}, write_max{0};
     std::atomic<bool> ecg{false}, ppg{false}, temp{false};
+    std::atomic<bool> wifi_enabled{false}, wifi_connected{false};
+    std::atomic<uint32_t> wifi_disconnects{0}, wifi_reason{0}, wifi_error{0};
     raw::Diagnostics snapshot() {
         return {ecg_errors.load(),ppg_errors.load(),temp_errors.load(),missed.load(),
                 overflow.load(),ppg_lost.load(),unknown.load(),records.load(),batches.load(),
-                serialize_max.load(),write_max.load(),ecg.load(),ppg.load(),temp.load()};
+                serialize_max.load(),write_max.load(),ecg.load(),ppg.load(),temp.load(),
+                wifi_enabled.load(),wifi_connected.load(),wifi_disconnects.load(),
+                wifi_reason.load(),wifi_error.load()};
     }
 };
 extern Counters diag;
@@ -28,4 +32,5 @@ void ecg_task(void*);
 void i2c_task(void*);
 void batch_task(void*);
 void serial_task(void*);
+void start_wifi();
 }

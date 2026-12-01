@@ -30,4 +30,5 @@ extern "C" void app_main() {
     configASSERT(xTaskCreate(ecg_task,"ecg",4096,nullptr,10,nullptr)==pdPASS);
     configASSERT(xTaskCreate(i2c_task,"i2c",4096,nullptr,5,nullptr)==pdPASS);
     configASSERT(xTaskCreate(batch_task,"batch",4096,nullptr,6,nullptr)==pdPASS);
+    start_wifi();
 }

@@ -13,7 +13,7 @@ services/backend/data/
 *.db-wal
 *.db-shm
 
-# Firmware (PlatformIO)
+# Local firmware artifacts and credentials (retain ignores after legacy cleanup)
 firmware/.pio/
 firmware/.vscode/
 firmware/include/secrets.h

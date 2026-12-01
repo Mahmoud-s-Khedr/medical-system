@@ -1,9 +1,9 @@
 # Stage 1 raw acquisition
 
-This is the active firmware project. It uses native ESP-IDF **release tag v5.5**
-(commit `8c750b088c7cd857d079c0eeb495da199b359461`). The sibling Arduino
-`src/`, `include/`, and `platformio.ini` are preserved legacy work and are not
-included in this CMake project. No networking or physiological metrics run here.
+This is the sole firmware implementation. It uses native ESP-IDF **release tag v5.5**
+(commit `8c750b088c7cd857d079c0eeb495da199b359461`). Optional Wi-Fi station
+connection is available for development testing. Sensor data still goes only to
+serial; MQTT and physiological metrics remain deferred.
 
 ## Build and flash
 
@@ -35,6 +35,41 @@ internal pull-ups are enabled too. Monitor the board's UART bridge, not USB CDC.
 | AD8232 LO+ / LO- | 5 / 6 |
 | I2C SDA / SCL, 400kHz | 8 / 9 |
 | Reserved status LED | 2 |
+
+## Development Wi-Fi
+
+Copy `main/wifi_credentials.example.h` to `main/wifi_credentials.h` if the local
+header does not exist, then hardcode your 2.4 GHz test network:
+
+```cpp
+#define TEST_WIFI_SSID "your-network"
+#define TEST_WIFI_PASSWORD "your-password"
+```
+
+Rebuild with `firmware/tools/build-native.sh` and flash as above. The local
+header is ignored by Git. Credentials are embedded in the compiled firmware;
+they are never printed or additionally saved as Wi-Fi configuration in NVS.
+An absent header or empty SSID disables Wi-Fi. An empty password selects an open
+test network; password-protected networks require WPA2 or newer.
+
+`wifi.cpp` initializes the station in a separate low-priority task after starting
+acquisition. It uses DHCP and retries five seconds after each failed connection
+or disconnection, without waiting in acquisition tasks. Initialization errors
+leave acquisition running and require a reboot after the cause is fixed. NVS
+initialization never automatically erases device data.
+
+Serial `diagnostics` includes additive fields: `wifi_enabled` means an SSID was
+configured, `wifi_connected` means DHCP supplied an IPv4 address, and
+`wifi_disconnects` counts disconnection events including failed attempts.
+`wifi_reason` is the last ESP-IDF Wi-Fi disconnect reason (cleared on getting an
+IP); `wifi_error` is an ESP-IDF initialization/connect error code, zero if none
+or after getting an IP. Neither field is an acquisition loss counter.
+Only the serial task writes these diagnostics; Wi-Fi callbacks do not write UART.
+
+The saved validation captures predate Wi-Fi support. Acquisition timing with
+Wi-Fi enabled needs fresh simulator and physical-board checks, including wrong
+credentials, router outages, and reconnection while sampling. MQTT transmission,
+BLE provisioning, and enrollment are still deferred.
 
 ## Modules and scheduling
 

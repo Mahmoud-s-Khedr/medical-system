@@ -17,6 +17,8 @@ struct Diagnostics {
     uint32_t record_drops, dropped_output_batches;
     uint32_t serial_serialize_max_us, serial_write_max_us;
     bool ecg_available, ppg_available, temp_available;
+    bool wifi_enabled=false, wifi_connected=false;
+    uint32_t wifi_disconnects=0, wifi_reason=0, wifi_error=0;
 };
 struct Batch {
     uint64_t sequence, end_us;

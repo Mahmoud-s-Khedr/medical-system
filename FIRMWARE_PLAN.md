@@ -21,7 +21,7 @@
 - Create an ESP32-S3 native ESP-IDF project pinned to release tag `v5.5`, using official `idf.py` tooling.
 - Retain the existing pin assignments and target the documented N8R2 board configuration.
 - Separate acquisition scheduling, individual sensor drivers, batch buffering, and serial diagnostics.
-- Exclude the existing Arduino implementation from the native build. Preserve unrelated untracked application and backend work.
+- Maintain native ESP-IDF as the sole firmware implementation. Preserve unrelated untracked application and backend work.
 
 ### Raw acquisition
 
@@ -65,12 +65,19 @@
 - [x] Update simulator models and pass host-side checks.
 - [x] Complete 60-second Wokwi nominal and induced-failure capture checks.
 - [x] Record validation evidence, measured deviations, and replayable captures.
+- [x] Remove the legacy firmware implementation and configuration; retain native firmware, sensor models, datasheets, tests, validation evidence, and ignored local credentials and build artifacts.
 - [ ] Review Stage 1 findings before planning the next stage.
 - [ ] Verify physical timing, electrical behavior, and signal quality when hardware is available.
 
 Validation evidence and outstanding acceptance checks are recorded in `firmware/native/VALIDATION.md`. Implementation completion does not establish measured sensor timing or hardware acceptance.
 
 ## 5. Deferred work and unresolved decisions
+
+Following Stage 1, local hardcoded Wi-Fi credentials and station reconnection
+were authorized for faster testing. This optional development connection does
+not transmit sensor data. Native build and host checks cover the change; actual
+connection, reconnection, and acquisition timing with Wi-Fi need fresh runtime
+validation. The Stage 1 captures remain evidence of the acquisition baseline.
 
 Later stages will address plaintext development MQTT, BLE Wi-Fi setup, discovery and enrollment, then security. Their implementation details require separate review.
 

@@ -1,5 +1,9 @@
 # Stage 1 validation evidence
 
+These captures and manifest describe the acquisition baseline before optional
+development Wi-Fi was added. They do not validate Wi-Fi connection/reconnection
+or acquisition timing with Wi-Fi enabled; see the [Wi-Fi setup](README.md#development-wi-fi).
+
 Validated on **2026-12-01**. Native acquisition implementation, host checks, and
 both full Wokwi capture checks passed. Stage 1 is ready for user review.
 **Physical timing, electrical behavior, and signal quality remain unverified.**

@@ -10,3 +10,4 @@ native/managed_components/
 native/build-faults/
 native/sdkconfig.faults.generated*
 __pycache__/
+native/main/wifi_credentials.h
