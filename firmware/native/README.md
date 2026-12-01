@@ -24,9 +24,21 @@ idf.py -C firmware/native -p /dev/ttyUSB0 flash monitor
 The build script checks the exact release tag and clean SDK checkout. CMake
 also rejects SDK versions other than 5.5.0. Build artifacts and generated
 `sdkconfig` are ignored. Checked-in `sdkconfig.defaults` selects ESP32-S3,
-8MB QIO flash, quad PSRAM at 40MHz (N8R2), an optimized 80MHz single-core CPU build,
+16MB QIO flash, octal PSRAM at 40MHz (N16R8: 8MB PSRAM), an optimized 80MHz single-core CPU build,
 a 500Hz RTOS tick, and the SDK console at 921600 baud (boot messages only). Hardware I2C requires suitable external pull-ups; the weak
 internal pull-ups are enabled too. Monitor the board's UART bridge, not USB CDC.
+
+When migrating an existing N8R2 checkout, generated `sdkconfig` files retain
+old choices even after defaults change. Run `idf.py -C firmware/native menuconfig`
+and select **16 MB** flash under Serial flasher config and **Octal Mode** PSRAM
+under Component config → ESP PSRAM, then rebuild. Apply the same choices to any
+existing fault-build configuration. Fresh configurations use the new defaults.
+The compile-time guard rejects the old memory configuration.
+
+Memory settings follow the [ESP-IDF v5.5 flash/PSRAM guide](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32s3/api-guides/flash_psram_config.html).
+PSRAM capacity is detected at boot; confirm 8MB on the physical board.
+Historical N8R2 simulator captures in [VALIDATION.md](VALIDATION.md) do not
+validate this N16R8 configuration. Repeat simulator and physical-board checks.
 
 | Signal | GPIO |
 | --- | --- |

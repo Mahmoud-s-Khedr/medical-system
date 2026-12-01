@@ -63,7 +63,7 @@ existing alert evaluator. Future signal processing will build on the raw data.
 
 | Layer | Technologies |
 | --- | --- |
-| Device | ESP32-S3 N8R2, C/C++, native ESP-IDF v5.5, FreeRTOS |
+| Device | ESP32-S3 N16R8, C/C++, native ESP-IDF v5.5, FreeRTOS |
 | Messaging | Eclipse Mosquitto, MQTT 3.1.1 |
 | Backend | Go 1.26, Eclipse Paho, SQLite via `modernc.org/sqlite` |
 | Web | React 19, TypeScript, Vite, Tailwind CSS |
@@ -82,7 +82,7 @@ All commands below run from the repository root unless stated otherwise.
 - Docker with Docker Compose, with the Docker daemon running.
 - `curl` for inspecting the backend.
 - Node.js and **pnpm 10.33.0** if using the web/mobile clients or pnpm shortcuts.
-- For a physical board: ESP-IDF **v5.5**, an ESP32-S3 N8R2, the three sensor
+- For a physical board: ESP-IDF **v5.5**, an ESP32-S3 N16R8, the three sensor
   modules, and a 2.4 GHz Wi-Fi network reachable from the computer.
 
 ### Start the backend with one command
@@ -176,7 +176,8 @@ body electrodes disconnected; signal accuracy needs separate validation.
 
 #### 1. Wire the sensors
 
-The current firmware targets an **ESP32-S3 N8R2**:
+The current firmware targets an **ESP32-S3 N16R8** with **16 MB flash** and
+**8 MB octal PSRAM**:
 
 | Sensor signal | ESP32 GPIO |
 | --- | ---: |

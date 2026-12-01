@@ -1,5 +1,15 @@
 # Historical Stage 1 validation evidence
 
+These captures used the former **N8R2** target (8MB flash, quad PSRAM).
+The current firmware targets **N16R8** (16MB flash, 8MB octal PSRAM); these
+archived captures and their manifest do not validate the new memory configuration.
+
+N16R8 configuration checks on **2026-12-01**: production and fault firmware
+built successfully with ESP-IDF v5.5; both flash argument files specify 16MB.
+Fresh defaults select octal PSRAM at 40MHz. Host sanitizer checks and all
+15 Python tests passed. No new simulator captures or physical-board checks
+were performed for N16R8.
+
 These are serial acquisition fixtures from before MQTT. They are retained as
 backend replay inputs and do not prove the new firmware publishes over MQTT.
 See [raw ingestion verification](../../services/backend/RAW_INGESTION.md#verification)
@@ -19,7 +29,7 @@ both full Wokwi capture checks passed. Stage 1 is ready for user review.
   `8c750b088c7cd857d079c0eeb495da199b359461`, clean SDK checkout.
 - Production and fault variants built for ESP32-S3 with 8MB QIO flash, quad
   PSRAM at 40MHz, optimized 80MHz single-core execution, and a 500Hz RTOS tick.
-  The board configuration has a compile-time guard for 8MB flash and quad PSRAM.
+  The baseline compile-time guard required 8MB flash and quad PSRAM.
   Both final build logs had no compiler or configuration warnings.
 - `firmware/tools/test-host.sh` passed C++ serialization/queue checks and C sensor
   model checks under AddressSanitizer and UndefinedBehaviorSanitizer, plus
@@ -128,7 +138,7 @@ runs are excluded from acceptance evidence.
 ## Remaining acceptance
 
 - User review of Stage 1 and the measured timing deviations.
-- Real N8R2 board flash/PSRAM operation, ADC timing/calibration, I2C electrical
+- Real N16R8 board flash/PSRAM operation, ADC timing/calibration, I2C electrical
   behavior, oscillator drift, signal quality, and all physical acceptance checks.
 - Wokwi does not establish physiological accuracy or hardware acceptance.
 - Physical Wi-Fi/MQTT operation and acquisition timing under network load are

@@ -22,7 +22,7 @@
 ### Native foundation
 
 - Create an ESP32-S3 native ESP-IDF project pinned to release tag `v5.5`, using official `idf.py` tooling.
-- Retain the existing pin assignments and target the documented N8R2 board configuration.
+- Retain the existing pin assignments and target the documented N16R8 board configuration.
 - Separate acquisition scheduling, individual sensor drivers, batch buffering, and serial diagnostics.
 - Maintain native ESP-IDF as the sole firmware implementation. Preserve unrelated untracked application and backend work.
 

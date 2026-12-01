@@ -1,7 +1,7 @@
 #include "runtime.hpp"
 #include "sdkconfig.h"
-#if !defined(CONFIG_SPIRAM_MODE_QUAD) || !defined(CONFIG_ESPTOOLPY_FLASHSIZE_8MB)
-#error "N8R2 requires 8MB flash and quad PSRAM"
+#if !defined(CONFIG_SPIRAM_MODE_OCT) || !defined(CONFIG_ESPTOOLPY_FLASHSIZE_16MB)
+#error "N16R8 requires 16MB flash and octal PSRAM"
 #endif
 #include <cstdio>
 #include "esp_random.h"
