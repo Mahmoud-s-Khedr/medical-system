@@ -5,6 +5,8 @@ build/
 .expo/
 .vite/
 *.tsbuildinfo
+apps/mobile/android/
+apps/mobile/ios/
 
 # Go
 services/backend/bin/

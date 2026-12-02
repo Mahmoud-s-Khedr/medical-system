@@ -6,22 +6,24 @@ import (
 )
 
 type Config struct {
-	HTTPAddr    string
-	DBPath      string
-	MQTTEnabled bool
-	MQTTBroker  string
-	MQTTTopic   string
-	MQTTClient  string
+	HTTPAddr          string
+	DBPath            string
+	ProcessingEnabled bool
+	MQTTEnabled       bool
+	MQTTBroker        string
+	MQTTTopic         string
+	MQTTClient        string
 }
 
 func Load() Config {
 	return Config{
-		HTTPAddr:    envOr("HTTP_ADDR", ":8080"),
-		DBPath:      envOr("DB_PATH", "./data/medical.db"),
-		MQTTEnabled: envBool("MQTT_ENABLED", true),
-		MQTTBroker:  envOr("MQTT_BROKER", "tcp://localhost:1883"),
-		MQTTTopic:   envOr("MQTT_TOPIC", "health/+/vitals"),
-		MQTTClient:  envOr("MQTT_CLIENT_ID", "medical-backend-ingest"),
+		ProcessingEnabled: envBool("PROCESSING_ENABLED", true),
+		HTTPAddr:          envOr("HTTP_ADDR", ":8080"),
+		DBPath:            envOr("DB_PATH", "./data/medical.db"),
+		MQTTEnabled:       envBool("MQTT_ENABLED", true),
+		MQTTBroker:        envOr("MQTT_BROKER", "tcp://localhost:1883"),
+		MQTTTopic:         envOr("MQTT_TOPIC", "health/+/vitals"),
+		MQTTClient:        envOr("MQTT_CLIENT_ID", "medical-backend-ingest"),
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 
 	"medical-system/backend/internal/model"
 	"medical-system/backend/internal/mqtt"
+	"medical-system/backend/internal/processing"
 	"medical-system/backend/internal/storage"
 	"medical-system/backend/internal/ws"
 )
@@ -38,6 +39,10 @@ func NewHandler(
 		s.rawHealth = rawHealth[0]
 	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/derived/devices", s.handleDerivedDevices)
+	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/measurements", s.handleDerivedHistory)
+	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/events", s.handleDerivedHistory)
+	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/waveforms", s.handleWaveforms)
 	mux.HandleFunc("GET /api/v1/raw/devices", s.handleRawDevices)
 	mux.HandleFunc("GET /api/v1/raw/devices/{deviceId}/batches", s.handleRawBatches)
 	mux.HandleFunc("GET /api/v1/health", s.handleHealth)
@@ -51,13 +56,14 @@ func NewHandler(
 	return withCORS(mux)
 }
 
-func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	raw := mqtt.RawHealth{}
 	if s.rawHealth != nil {
 		raw = s.rawHealth()
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"raw":            raw,
+		"processing":     s.derivedHealth(r.Context()),
 		"status":         "ok",
 		"mqtt_connected": s.mqttConnected(),
 	})
@@ -85,7 +91,7 @@ func (s *Server) handleDeviceVitals(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleListAlerts(w http.ResponseWriter, r *http.Request) {
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	alerts, err := s.store.ListAlerts(r.Context(), limit)
+	alerts, err := s.store.ListAlertsForDevice(r.Context(), r.URL.Query().Get("device_id"), limit)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -177,4 +183,22 @@ func (s *Server) handleRawBatches(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, batches)
+}
+
+// NewProcessingHandler keeps the existing handler constructor compatible.
+func NewProcessingHandler(store *storage.Store, hub *ws.Hub, ingest func(context.Context, model.VitalsPacket) error, connected func() bool, raw func() mqtt.RawHealth, health func(context.Context) model.ProcessingHealth) http.Handler {
+	base := NewHandler(store, hub, ingest, connected, raw)
+	return withCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/health" && r.Method == "GET" {
+			writeJSON(w, 200, map[string]any{"status": "ok", "mqtt_connected": connected(), "raw": raw(), "processing": health(r.Context())})
+			return
+		}
+		base.ServeHTTP(w, r)
+	}))
+}
+func (s *Server) derivedHealth(ctx context.Context) model.ProcessingHealth {
+	h := model.ProcessingHealth{Version: processing.Version}
+	h.Cursor, h.LastCommit, _ = s.store.CheckpointStatus(ctx, processing.Version)
+	h.Backlog, _ = s.store.ProcessingBacklog(ctx, h.Cursor)
+	return h
 }

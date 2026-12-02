@@ -7,6 +7,72 @@ UART. Physiological metrics remain deferred.
 
 ## Build and flash
 
+### PlatformIO (physical board)
+
+Open the `firmware/` folder in VS Code with the PlatformIO IDE extension, or use
+PlatformIO Core 6 from the terminal. The checked-in `platformio.ini` builds this
+same native implementation directly from `native/main`; no Arduino port is needed.
+It pins [Espressif32 6.12.0](https://github.com/platformio/platform-espressif32/blob/v6.12.0/platform.json)
+and ESP-IDF 5.5.0. PlatformIO installs the SDK and toolchain automatically.
+The configuration follows PlatformIO's [ESP-IDF integration](https://docs.platformio.org/en/latest/frameworks/espidf.html).
+
+From the repository root:
+
+```sh
+# Build first; no connected board required.
+pio run -d firmware -e esp32s3-n16r8
+
+# Identify the board's UART bridge, then substitute its port below.
+pio device list
+pio run -d firmware -e esp32s3-n16r8 -t upload --upload-port /dev/ttyACM0
+pio device monitor -d firmware -e esp32s3-n16r8 --port /dev/ttyACM0
+```
+
+When the terminal is already in `firmware/`, omit `-d firmware`. In PlatformIO IDE,
+select environment `esp32s3-n16r8` and use Build, Upload, and Monitor. Close the
+serial monitor before uploading. If automatic bootloader entry fails, hold BOOT,
+tap RESET, start Upload, then release BOOT once the uploader connects.
+
+This environment is for **ESP32-S3 N16R8 only**: 16MB QIO flash, 8MB octal
+PSRAM at 40MHz, an 80MHz single-core CPU, and UART monitoring at 921600 baud.
+It overrides the stock DevKitC-1 board's flash size; the shared
+`native/sdkconfig.defaults` supplies the remaining hardware and scheduling settings.
+Use the UART bridge connector. The native USB connector is not configured as
+the firmware console. UART contains SDK boot messages, with application logging
+disabled; raw sensor JSON is published only over MQTT.
+
+Before uploading for network testing, configure the ignored local
+`native/main/wifi_credentials.h` and `native/main/mqtt_config.h` as described below.
+Both build methods use those same headers. Use a broker LAN address reachable
+from the board; `localhost` refers to the board itself. Missing configuration
+still permits a build and acquisition, but produces no MQTT capture.
+
+PlatformIO artifacts are in `.pio/build/esp32s3-n16r8/` (including `firmware.bin`
+and `firmware.elf`). Its generated `sdkconfig.esp32s3-n16r8` is separate from the
+native build's `native/sdkconfig`. Use `pio run -d firmware -e esp32s3-n16r8 -t menuconfig`
+to inspect it. After changing shared defaults, remove the generated PlatformIO
+sdkconfig and run `pio run -d firmware -e esp32s3-n16r8 -t clean` before rebuilding;
+defaults do not override values already saved in a generated configuration.
+The existing Wokwi scripts continue to use the native build artifacts.
+
+For a first physical check, connect the sensor signals according to the GPIO
+table below and configure Wi-Fi/MQTT. Start a broker capture before resetting
+the flashed board (the topic receives raw batches at roughly 50 messages/second):
+
+```sh
+timeout 90s mosquitto_sub -h BROKER_LAN_IP -p 1883 -t 'health/+/raw' > capture.jsonl
+# timeout normally exits with status 124 after the requested duration.
+python3 firmware/tools/validate_capture.py capture.jsonl --nominal
+```
+
+Run with only the test board publishing to that topic filter, or replace `+`
+with its device ID. Check that temperature and PPG availability are true and that
+the validator reports the expected 500Hz ECG, 100Hz PPG, and 1Hz temperature rates
+with no nominal losses. Repeat with sensor disconnect/reconnect and broker
+outages; physical operation remains unverified until those checks pass.
+
+### ESP-IDF CLI
+
 Install ESP-IDF using its official tools. Python 3.12 was used for validation;
 activate a Python 3.12 environment before installation if your system default
 differs:

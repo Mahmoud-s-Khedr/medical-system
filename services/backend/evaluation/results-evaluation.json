@@ -1,0 +1,1692 @@
+{
+  "protocol_sha256": "b14f2008c8ca5e2ff44da2c8b9374f5150e7e676166c3b69fc62860e5adac586",
+  "partition": "evaluation",
+  "records": [
+    {
+      "dataset": "mitdb",
+      "record": "103",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "tp": 2082,
+      "fn": 2,
+      "fp": 0,
+      "sensitivity": 0.9990403071017274,
+      "ppv": 1.0,
+      "accepted_windows": 179,
+      "rejected_windows": 2,
+      "accepted_matches": {
+        "tp": 2067,
+        "fp": 0,
+        "fn": 0
+      },
+      "rejected_matches": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "dataset": "mitdb",
+      "record": "105",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "tp": 2550,
+      "fn": 22,
+      "fp": 149,
+      "sensitivity": 0.9914463452566097,
+      "ppv": 0.9447943682845499,
+      "accepted_windows": 179,
+      "rejected_windows": 2,
+      "accepted_matches": {
+        "tp": 2531,
+        "fp": 149,
+        "fn": 20
+      },
+      "rejected_matches": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "dataset": "mitdb",
+      "record": "109",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "tp": 2528,
+      "fn": 4,
+      "fp": 14,
+      "sensitivity": 0.9984202211690363,
+      "ppv": 0.994492525570417,
+      "accepted_windows": 179,
+      "rejected_windows": 2,
+      "accepted_matches": {
+        "tp": 2506,
+        "fp": 14,
+        "fn": 2
+      },
+      "rejected_matches": {
+        "tp": 21,
+        "fp": 1,
+        "fn": 3
+      }
+    },
+    {
+      "dataset": "mitdb",
+      "record": "111",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "tp": 2119,
+      "fn": 5,
+      "fp": 543,
+      "sensitivity": 0.9976459510357816,
+      "ppv": 0.7960180315552217,
+      "accepted_windows": 179,
+      "rejected_windows": 2,
+      "accepted_matches": {
+        "tp": 2103,
+        "fp": 540,
+        "fn": 3
+      },
+      "rejected_matches": {
+        "tp": 16,
+        "fp": 3,
+        "fn": 2
+      }
+    },
+    {
+      "dataset": "bidmc",
+      "record": "bidmc03",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "windows": [
+        {
+          "start_s": 0,
+          "accepted": false,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.75757575757578,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 10,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.85335018963326,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 20,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.3768844221106,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 30,
+          "accepted": true,
+          "value": 75.0,
+          "reference_hr": 75.00004566331972,
+          "paired_ecg_rate": 75.75757575757561,
+          "error_bpm": 4.566331972455373e-05
+        },
+        {
+          "start_s": 40,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.94936708860767,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 50,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.14213197969575,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 60,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 76.49997699438462,
+          "paired_ecg_rate": 76.33587786259598,
+          "error_bpm": 0.5506099057770371
+        },
+        {
+          "start_s": 70,
+          "accepted": true,
+          "value": 76.43312101910827,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.8245838668375,
+          "error_bpm": 0.4331211350786077
+        },
+        {
+          "start_s": 80,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 77.31958762886636,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 90,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 77.1208226221088,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 100,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 115.83011583011567,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 110,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 77.31958762886636,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 120,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 77.51937984496115,
+          "error_bpm": 0.9230770390472571
+        },
+        {
+          "start_s": 130,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 83.99992357554868,
+          "paired_ecg_rate": 76.72634271099639,
+          "error_bpm": 7.076846652471758
+        },
+        {
+          "start_s": 140,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 150,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.56675062972457,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 160,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.75757575757561,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 170,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.75757575757561,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 180,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.23888182973394,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 190,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.62835249042134,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 200,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.9230769230768,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 210,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.33587786259528,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 220,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.18796992481185,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 230,
+          "accepted": true,
+          "value": 75.0,
+          "reference_hr": 75.00004566331972,
+          "paired_ecg_rate": 75.75757575757696,
+          "error_bpm": 4.566331972455373e-05
+        },
+        {
+          "start_s": 240,
+          "accepted": true,
+          "value": 75.23584905660377,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.37688442210859,
+          "error_bpm": 0.7641508274258939
+        },
+        {
+          "start_s": 250,
+          "accepted": true,
+          "value": 75.0,
+          "reference_hr": 75.00004566331972,
+          "paired_ecg_rate": 75.37688442211129,
+          "error_bpm": 4.566331972455373e-05
+        },
+        {
+          "start_s": 260,
+          "accepted": true,
+          "value": 75.0,
+          "reference_hr": 75.00004566331972,
+          "paired_ecg_rate": 75.56675062972187,
+          "error_bpm": 4.566331972455373e-05
+        },
+        {
+          "start_s": 270,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.56675062972187,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 280,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.75757575757832,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 290,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.9493670886111,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 300,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.53061224489598,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 310,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 320,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 330,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.8245838668368,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 340,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 83.99992357554868,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 7.076846652471758
+        },
+        {
+          "start_s": 350,
+          "accepted": true,
+          "value": 76.43312101910827,
+          "reference_hr": 82.49999224448379,
+          "paired_ecg_rate": 76.72634271099639,
+          "error_bpm": 6.066871225375522
+        },
+        {
+          "start_s": 360,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 370,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.33587786259528,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 380,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 76.49997699438462,
+          "paired_ecg_rate": 76.14213197969438,
+          "error_bpm": 0.5506099057770371
+        },
+        {
+          "start_s": 390,
+          "accepted": true,
+          "value": 76.19124405385793,
+          "reference_hr": 76.49997699438462,
+          "paired_ecg_rate": 77.51937984496115,
+          "error_bpm": 0.30873294052669564
+        },
+        {
+          "start_s": 400,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.8245838668368,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 410,
+          "accepted": true,
+          "value": 76.92307692307692,
+          "reference_hr": 76.99995410473959,
+          "paired_ecg_rate": 76.53061224489876,
+          "error_bpm": 0.07687718166266677
+        },
+        {
+          "start_s": 420,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 76.49997699438462,
+          "paired_ecg_rate": 76.5306122448932,
+          "error_bpm": 0.5506099057770371
+        },
+        {
+          "start_s": 430,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.33587786259528,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 440,
+          "accepted": true,
+          "value": 75.47468354430379,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.9493670886111,
+          "error_bpm": 0.525316339725876
+        },
+        {
+          "start_s": 450,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.85335018963369,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 460,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 76.14213197969438,
+          "error_bpm": 0.050632795422075105
+        },
+        {
+          "start_s": 470,
+          "accepted": true,
+          "value": 75.94936708860759,
+          "reference_hr": 75.99999988402966,
+          "paired_ecg_rate": 75.94936708860563,
+          "error_bpm": 0.050632795422075105
+        }
+      ],
+      "accepted_windows": 47,
+      "total_windows": 48,
+      "within_5_bpm": 44,
+      "accepted_coverage": 0.9791666666666666,
+      "rejected_windows_with_estimate": 1,
+      "rejected_median_error_bpm": 0.050632795422075105
+    },
+    {
+      "dataset": "bidmc",
+      "record": "bidmc04",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "windows": [
+        {
+          "start_s": 0,
+          "accepted": false,
+          "value": 93.74999999999991,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 93.45794392523366,
+          "error_bpm": 0.25006175420448074
+        },
+        {
+          "start_s": 10,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.33962264150928,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 20,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 92.73570324574958,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 30,
+          "accepted": true,
+          "value": 92.6654740608229,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 94.0438871473357,
+          "error_bpm": 0.3345724264970187
+        },
+        {
+          "start_s": 40,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.33962264150902,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 50,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.0438871473357,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 60,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.04388714733675,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 70,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.33962264151008,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 80,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.04388714733466,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 90,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.33962264151008,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 100,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 95.00007702108888,
+          "paired_ecg_rate": 94.04388714733675,
+          "error_bpm": 1.2500770210888845
+        },
+        {
+          "start_s": 110,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.63722397476336,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 120,
+          "accepted": true,
+          "value": 95.23809523809524,
+          "reference_hr": 95.00007702108888,
+          "paired_ecg_rate": 95.54140127388533,
+          "error_bpm": 0.23801821700635628
+        },
+        {
+          "start_s": 130,
+          "accepted": true,
+          "value": 95.23809523809524,
+          "reference_hr": 96.00009228797336,
+          "paired_ecg_rate": 95.3895071542123,
+          "error_bpm": 0.7619970498781186
+        },
+        {
+          "start_s": 140,
+          "accepted": true,
+          "value": 95.23809523809524,
+          "reference_hr": 96.00009228797336,
+          "paired_ecg_rate": 96.15384615384689,
+          "error_bpm": 0.7619970498781186
+        },
+        {
+          "start_s": 150,
+          "accepted": true,
+          "value": 96.0,
+          "reference_hr": 96.00009228797336,
+          "paired_ecg_rate": 96.15384615384251,
+          "error_bpm": 9.228797335936179e-05
+        },
+        {
+          "start_s": 160,
+          "accepted": true,
+          "value": 95.23809523809524,
+          "reference_hr": 96.00009228797336,
+          "paired_ecg_rate": 95.5414012738875,
+          "error_bpm": 0.7619970498781186
+        },
+        {
+          "start_s": 170,
+          "accepted": true,
+          "value": 95.23809523809524,
+          "reference_hr": 95.00007702108888,
+          "paired_ecg_rate": 94.33962264150585,
+          "error_bpm": 0.23801821700635628
+        },
+        {
+          "start_s": 180,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 93.16770186335324,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 190,
+          "accepted": true,
+          "value": 92.3076923076923,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 92.87925696594415,
+          "error_bpm": 0.692354179627614
+        },
+        {
+          "start_s": 200,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 94.04388714733884,
+          "error_bpm": 0.7499535126800794
+        },
+        {
+          "start_s": 210,
+          "accepted": true,
+          "value": 94.11909448818898,
+          "reference_hr": 95.00007702108888,
+          "paired_ecg_rate": 94.63722397476548,
+          "error_bpm": 0.8809825328999068
+        },
+        {
+          "start_s": 220,
+          "accepted": true,
+          "value": 94.11909448818898,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 93.750000000002,
+          "error_bpm": 0.11903273398458225
+        },
+        {
+          "start_s": 230,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 95.00007702108888,
+          "paired_ecg_rate": 94.04388714733466,
+          "error_bpm": 1.2500770210888845
+        },
+        {
+          "start_s": 240,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.50005412076216,
+          "paired_ecg_rate": 92.8792569659462,
+          "error_bpm": 0.24994587923784195
+        },
+        {
+          "start_s": 250,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 93.45794392523425,
+          "error_bpm": 0.7499535126800794
+        },
+        {
+          "start_s": 260,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 93.74999999999368,
+          "error_bpm": 0.7499535126800794
+        },
+        {
+          "start_s": 270,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 94.63722397476124,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 280,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 94.0000617542044,
+          "paired_ecg_rate": 93.45794392523425,
+          "error_bpm": 0.25006175420439547
+        },
+        {
+          "start_s": 290,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 93.45794392523425,
+          "error_bpm": 0.7499535126800794
+        },
+        {
+          "start_s": 300,
+          "accepted": true,
+          "value": 93.75,
+          "reference_hr": 93.50005412076216,
+          "paired_ecg_rate": 93.16770186335324,
+          "error_bpm": 0.24994587923784195
+        },
+        {
+          "start_s": 310,
+          "accepted": true,
+          "value": 92.3076923076923,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 92.30769230769553,
+          "error_bpm": 0.692354179627614
+        },
+        {
+          "start_s": 320,
+          "accepted": true,
+          "value": 92.3076923076923,
+          "reference_hr": 92.00003122043543,
+          "paired_ecg_rate": 92.5925925925972,
+          "error_bpm": 0.307661087256875
+        },
+        {
+          "start_s": 330,
+          "accepted": true,
+          "value": 92.3076923076923,
+          "reference_hr": 93.00004648731992,
+          "paired_ecg_rate": 93.02325581395202,
+          "error_bpm": 0.692354179627614
+        },
+        {
+          "start_s": 340,
+          "accepted": false,
+          "value": 30.848329048843297,
+          "reference_hr": 92.50003885387767,
+          "paired_ecg_rate": 91.18541033434437,
+          "error_bpm": 61.65170980503437
+        },
+        {
+          "start_s": 350,
+          "accepted": true,
+          "value": 90.23066485753053,
+          "reference_hr": 91.00001595355096,
+          "paired_ecg_rate": 91.18541033434437,
+          "error_bpm": 0.7693510960204293
+        },
+        {
+          "start_s": 360,
+          "accepted": true,
+          "value": 91.6030534351145,
+          "reference_hr": 91.00001595355096,
+          "paired_ecg_rate": 90.09009009009053,
+          "error_bpm": 0.6030374815635469
+        },
+        {
+          "start_s": 370,
+          "accepted": true,
+          "value": 89.55223880597015,
+          "reference_hr": 90.00000068666648,
+          "paired_ecg_rate": 89.41877794336914,
+          "error_bpm": 0.4477618806963335
+        },
+        {
+          "start_s": 380,
+          "accepted": true,
+          "value": 89.55223880597015,
+          "reference_hr": 90.00000068666648,
+          "paired_ecg_rate": 89.55223880597562,
+          "error_bpm": 0.4477618806963335
+        },
+        {
+          "start_s": 390,
+          "accepted": true,
+          "value": 89.55223880597015,
+          "reference_hr": 89.49999305322424,
+          "paired_ecg_rate": 89.15304606240689,
+          "error_bpm": 0.05224575274590393
+        },
+        {
+          "start_s": 400,
+          "accepted": true,
+          "value": 89.55223880597015,
+          "reference_hr": 88.99998541978199,
+          "paired_ecg_rate": 89.15304606240689,
+          "error_bpm": 0.5522533861881556
+        },
+        {
+          "start_s": 410,
+          "accepted": true,
+          "value": 88.23529411764706,
+          "reference_hr": 88.49997778633976,
+          "paired_ecg_rate": 88.23529411764618,
+          "error_bpm": 0.26468366869269744
+        },
+        {
+          "start_s": 420,
+          "accepted": true,
+          "value": 90.9090909090909,
+          "reference_hr": 90.00000068666648,
+          "paired_ecg_rate": 90.4977375565596,
+          "error_bpm": 0.9090902224244246
+        },
+        {
+          "start_s": 430,
+          "accepted": true,
+          "value": 88.89376646180861,
+          "reference_hr": 88.49997778633976,
+          "paired_ecg_rate": 86.20689655172791,
+          "error_bpm": 0.3937886754688549
+        },
+        {
+          "start_s": 440,
+          "accepted": true,
+          "value": 85.71428571428572,
+          "reference_hr": 85.99993961912855,
+          "paired_ecg_rate": 84.98583569404892,
+          "error_bpm": 0.2856539048428317
+        },
+        {
+          "start_s": 450,
+          "accepted": true,
+          "value": 84.21156308480252,
+          "reference_hr": 83.99990908535959,
+          "paired_ecg_rate": 83.10249307479455,
+          "error_bpm": 0.21165399944293029
+        },
+        {
+          "start_s": 460,
+          "accepted": true,
+          "value": 83.33333333333334,
+          "reference_hr": 82.9998938184751,
+          "paired_ecg_rate": 84.2696629213496,
+          "error_bpm": 0.33343951485824164
+        },
+        {
+          "start_s": 470,
+          "accepted": true,
+          "value": 84.50704225352113,
+          "reference_hr": 83.99990908535959,
+          "paired_ecg_rate": 84.2696629213496,
+          "error_bpm": 0.5071331681615447
+        }
+      ],
+      "accepted_windows": 46,
+      "total_windows": 48,
+      "within_5_bpm": 46,
+      "accepted_coverage": 0.9583333333333334,
+      "rejected_windows_with_estimate": 2,
+      "rejected_median_error_bpm": 30.950885779619426
+    },
+    {
+      "dataset": "bidmc",
+      "record": "bidmc05",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "windows": [
+        {
+          "start_s": 0,
+          "accepted": false,
+          "value": 98.3606557377049,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.03921568627449,
+          "error_bpm": 0.3606862562143789
+        },
+        {
+          "start_s": 10,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.6842105263157,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 20,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.71986970684027,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 30,
+          "accepted": true,
+          "value": 97.96081567373051,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 97.71986970684084,
+          "error_bpm": 0.960785155221032
+        },
+        {
+          "start_s": 40,
+          "accepted": true,
+          "value": 97.5609756097561,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.68421052631628,
+          "error_bpm": 0.43899387173442506
+        },
+        {
+          "start_s": 50,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 97.71986970684084,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 60,
+          "accepted": true,
+          "value": 97.5609756097561,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.36065573770502,
+          "error_bpm": 0.43899387173442506
+        },
+        {
+          "start_s": 70,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.68421052631628,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 80,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.49997711111789,
+          "paired_ecg_rate": 97.7198697068397,
+          "error_bpm": 0.1393213734129688
+        },
+        {
+          "start_s": 90,
+          "accepted": true,
+          "value": 97.5609756097561,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 97.40259740259745,
+          "error_bpm": 0.560945091246623
+        },
+        {
+          "start_s": 100,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.5,
+          "paired_ecg_rate": 97.71986970684196,
+          "error_bpm": 0.8606557377049171
+        },
+        {
+          "start_s": 110,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.19967266775824,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 120,
+          "accepted": false,
+          "value": 43.956043956043665,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.36065573770502,
+          "error_bpm": 55.0439407847016
+        },
+        {
+          "start_s": 130,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 96.4630225080364,
+          "error_bpm": 1.2257759331034208
+        },
+        {
+          "start_s": 140,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 98.1996726677571,
+          "error_bpm": 0.2258369701223728
+        },
+        {
+          "start_s": 150,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.3606557377073,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 160,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.71986970684422,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 170,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.36065573770271,
+          "error_bpm": 1.2257759331034208
+        },
+        {
+          "start_s": 180,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.03921568627534,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 190,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 99.00990099009526,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 200,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.03921568627534,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 210,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.7198697068397,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 220,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.36065573770271,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 230,
+          "accepted": true,
+          "value": 99.17355371900827,
+          "reference_hr": 99.49999237037264,
+          "paired_ecg_rate": 99.337748344371,
+          "error_bpm": 0.32643865136437
+        },
+        {
+          "start_s": 240,
+          "accepted": true,
+          "value": 100.0,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 97.7198697068397,
+          "error_bpm": 1.000015259254738
+        },
+        {
+          "start_s": 250,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 97.71986970683744,
+          "error_bpm": 0.2258369701223728
+        },
+        {
+          "start_s": 260,
+          "accepted": true,
+          "value": 99.58677685950414,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 100.6711409395967,
+          "error_bpm": 0.5867921187588792
+        },
+        {
+          "start_s": 270,
+          "accepted": true,
+          "value": 100.0,
+          "reference_hr": 100.0,
+          "paired_ecg_rate": 99.17355371900528,
+          "error_bpm": 0.0
+        },
+        {
+          "start_s": 280,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.71986970683518,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 290,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.40259740259971,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 300,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.7198697068397,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 310,
+          "accepted": true,
+          "value": 97.5609756097561,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.0392156862708,
+          "error_bpm": 0.43899387173442506
+        },
+        {
+          "start_s": 320,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 330,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.0392156862799,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 340,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.0392156862799,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 350,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.3606557377073,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 360,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 97.08737864077749,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 370,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 97.08737864077749,
+          "error_bpm": 0.2258369701223728
+        },
+        {
+          "start_s": 380,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.00003051850948,
+          "paired_ecg_rate": 97.71986970683518,
+          "error_bpm": 0.2258369701223728
+        },
+        {
+          "start_s": 390,
+          "accepted": true,
+          "value": 97.96081567373051,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 97.08737864077749,
+          "error_bpm": 0.03915380776001598
+        },
+        {
+          "start_s": 400,
+          "accepted": true,
+          "value": 96.7741935483871,
+          "reference_hr": 97.5,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.7258064516128968
+        },
+        {
+          "start_s": 410,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 99.00990099009061,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 420,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.19967266775939,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 430,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 97.99996948149052,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.3606862562143931
+        },
+        {
+          "start_s": 440,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 450,
+          "accepted": true,
+          "value": 98.36065573770492,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.6393290030403449
+        },
+        {
+          "start_s": 460,
+          "accepted": true,
+          "value": 99.17355371900827,
+          "reference_hr": 98.99998474074526,
+          "paired_ecg_rate": 99.33774834437332,
+          "error_bpm": 0.1735689782630061
+        },
+        {
+          "start_s": 470,
+          "accepted": true,
+          "value": 100.0,
+          "reference_hr": 99.49999237037264,
+          "paired_ecg_rate": 98.68421052631513,
+          "error_bpm": 0.5000076296273619
+        }
+      ],
+      "accepted_windows": 46,
+      "total_windows": 48,
+      "within_5_bpm": 46,
+      "accepted_coverage": 0.9583333333333334,
+      "rejected_windows_with_estimate": 2,
+      "rejected_median_error_bpm": 27.702313520457988
+    },
+    {
+      "dataset": "bidmc",
+      "record": "bidmc06",
+      "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+      "windows": [
+        {
+          "start_s": 0,
+          "accepted": false,
+          "value": 81.08108108108105,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 80.75370121130551,
+          "error_bpm": 0.08114211810000427
+        },
+        {
+          "start_s": 10,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 80.6451612903226,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 20,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 82.41758241758224,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 30,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.74386920980906,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 40,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.19178082191816,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 50,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.41758241758224,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 60,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.41112618724539,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 70,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 81.49998474074526,
+          "paired_ecg_rate": 81.74386920980986,
+          "error_bpm": 0.4189036596641813
+        },
+        {
+          "start_s": 80,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.41758241758305,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 90,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.99996948149052,
+          "paired_ecg_rate": 81.96721311475338,
+          "error_bpm": 0.808188659572707
+        },
+        {
+          "start_s": 100,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 81.49998474074526,
+          "paired_ecg_rate": 81.74386920980828,
+          "error_bpm": 0.4189036596641813
+        },
+        {
+          "start_s": 110,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.52173913043431,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 120,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.52173913043431,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 130,
+          "accepted": true,
+          "value": 81.91221694157116,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.64462809917366,
+          "error_bpm": 0.08781357693831637
+        },
+        {
+          "start_s": 140,
+          "accepted": true,
+          "value": 82.76255707762559,
+          "reference_hr": 82.99996948149052,
+          "paired_ecg_rate": 83.33333333333347,
+          "error_bpm": 0.237412403864937
+        },
+        {
+          "start_s": 150,
+          "accepted": true,
+          "value": 83.33333333333334,
+          "reference_hr": 82.99996948149052,
+          "paired_ecg_rate": 82.41758241758144,
+          "error_bpm": 0.3333638518428188
+        },
+        {
+          "start_s": 160,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.41758241758144,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 170,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.96721311475417,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 180,
+          "accepted": true,
+          "value": 81.91221694157116,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.63265306122614,
+          "error_bpm": 0.08781357693831637
+        },
+        {
+          "start_s": 190,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.52173913043589,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 200,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.19178082191576,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 210,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.0793433652521,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 220,
+          "accepted": true,
+          "value": 81.63643095149945,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.52173913043275,
+          "error_bpm": 0.36359956701002716
+        },
+        {
+          "start_s": 230,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 81.49998474074526,
+          "paired_ecg_rate": 82.19178082191895,
+          "error_bpm": 0.4189036596641813
+        },
+        {
+          "start_s": 240,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.85538881309641,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 250,
+          "accepted": true,
+          "value": 81.63265306122449,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.36737745728498794
+        },
+        {
+          "start_s": 260,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 80.97165991902993,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 270,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 280,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 80.97165991902682,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 290,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.74386920980511,
+          "error_bpm": 0.9189494374283953
+        },
+        {
+          "start_s": 300,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 310,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.19178082192217,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 320,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 90.0,
+          "paired_ecg_rate": 81.74386920980511,
+          "error_bpm": 7.808219178082183
+        },
+        {
+          "start_s": 330,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.52173913043275,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 340,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 350,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.52173913043589,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 360,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 370,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 380,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 80.86253369272343,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 390,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 400,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.52173913043275,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 410,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.96721311475099,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 420,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.30081300813013,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 430,
+          "accepted": true,
+          "value": 81.08108108108108,
+          "reference_hr": 80.99993896298105,
+          "paired_ecg_rate": 81.74386920980828,
+          "error_bpm": 0.08114211810003269
+        },
+        {
+          "start_s": 440,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.74386920981144,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 450,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.74386920980828,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 460,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 81.74386920980511,
+          "error_bpm": 0.19175030340834098
+        },
+        {
+          "start_s": 470,
+          "accepted": true,
+          "value": 82.19178082191782,
+          "reference_hr": 82.00003051850948,
+          "paired_ecg_rate": 82.41758241758144,
+          "error_bpm": 0.19175030340834098
+        }
+      ],
+      "accepted_windows": 47,
+      "total_windows": 48,
+      "within_5_bpm": 46,
+      "accepted_coverage": 0.9791666666666666,
+      "rejected_windows_with_estimate": 1,
+      "rejected_median_error_bpm": 0.08114211810000427
+    }
+  ],
+  "stationarity": "Not manually labelled; all recorded windows included. Stationary-specific acceptance remains unverified.",
+  "processor_version": "phase1-experimental-bdc89dfc202cc11221588f06bbdc4e45170cfff4304fc8002f47f5a8c6e912eb",
+  "summary": {
+    "ecg_sensitivity": 0.9964561855670103,
+    "ecg_ppv": 0.9292939409113671,
+    "optical_accepted_coverage": 0.96875,
+    "optical_within_5_bpm_fraction": 0.978494623655914
+  },
+  "targets_met": false,
+  "release_gate": "experimental; stationary-specific and physical-device validation remain required"
+}

@@ -1,7 +1,8 @@
 # Raw acquisition over MQTT
 
 Raw ingestion validates and stores schema-version-1 batches. It performs no
-physiological calculations or alert evaluation. Existing vitals HTTP, MQTT,
+physiological calculations or alert evaluation in the ingestion callback. A separate
+[checkpointed processing worker](PROCESSING.md) consumes committed raw batches. Existing vitals HTTP, MQTT,
 WebSocket and alert APIs remain available independently.
 
 ## Local development
@@ -26,7 +27,8 @@ vitals subscriber still uses `MQTT_TOPIC` (default `health/+/vitals`). Health
 reports raw readiness only after a successful subscription acknowledgement.
 
 The broker is plaintext and anonymous for local development. Authentication,
-TLS, enrollment, retention, medical processing, and UI integration are deferred.
+TLS, enrollment, and retention remain deferred. Derived processing and both
+client views are described in [PROCESSING.md](PROCESSING.md).
 
 ## Replay recorded fixtures
 

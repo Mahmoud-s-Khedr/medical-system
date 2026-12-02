@@ -1,3 +1,4 @@
+import { DerivedMonitor } from "./src/DerivedMonitor";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -13,54 +14,97 @@ import {
 import {
   MedicalApiClient,
   type MedicalAlert,
+  type DeviceSummary,
   type VitalsPacket,
 } from "@medical/shared";
 
 const DEFAULT_API_URL =
   process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === "android" ? "http://10.0.2.2:8080" : "http://localhost:8080");
+  (Platform.OS === "android"
+    ? "http://10.0.2.2:8080"
+    : "http://localhost:8080");
 
 const ECG_POINTS = 80;
 
-export default function App() {
+function SuppliedApp() {
   const [apiUrl, setApiUrl] = useState(DEFAULT_API_URL);
   const [activeUrl, setActiveUrl] = useState(DEFAULT_API_URL);
   const [wsStatus, setWsStatus] = useState<"connecting" | "open" | "closed">(
     "connecting",
   );
   const [latest, setLatest] = useState<VitalsPacket | null>(null);
-  const [ecg, setEcg] = useState<number[]>(() => new Array(ECG_POINTS).fill(2048));
+  const [ecg, setEcg] = useState<number[]>(() =>
+    new Array(ECG_POINTS).fill(2048),
+  );
   const [alerts, setAlerts] = useState<MedicalAlert[]>([]);
+  const [devices, setDevices] = useState<DeviceSummary[]>([]);
+  const [selected, setSelected] = useState("");
 
   const client = useMemo(() => new MedicalApiClient(activeUrl), [activeUrl]);
 
   useEffect(() => {
-    client
-      .listDevices()
-      .then((list) => {
-        if (list.length > 0 && list[0].latest) setLatest(list[0].latest);
-      })
-      .catch(() => {});
-
-    client
-      .listAlerts(20)
-      .then(setAlerts)
-      .catch(() => {});
-
-    return client.connectStream((msg) => {
-      if (msg.type === "vitals") {
-        const pkt = msg.data;
-        setLatest(pkt);
-        const samples =
-          pkt.ad8232.ecg_samples && pkt.ad8232.ecg_samples.length > 0
-            ? pkt.ad8232.ecg_samples
-            : [pkt.ad8232.leads_off ? 2048 : pkt.ad8232.ecg_raw];
-        setEcg((prev) => [...prev, ...samples].slice(-ECG_POINTS));
-      } else if (msg.type === "alert") {
-        setAlerts((prev) => [msg.data, ...prev].slice(0, 30));
-      }
-    }, setWsStatus);
+    let disposed = false;
+    const load = () =>
+      client
+        .listDevices()
+        .then((list) => {
+          if (disposed) return;
+          setDevices(list);
+          setSelected((prev) => prev || list[0]?.device_id || "");
+        })
+        .catch(() => {});
+    void load();
+    const timer = setInterval(load, 5000);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+    };
   }, [client]);
+  useEffect(() => {
+    let disposed = false;
+    setLatest(null);
+    setEcg(new Array(ECG_POINTS).fill(2048));
+    setAlerts([]);
+    const load = () => {
+      if (selected)
+        void client
+          .getVitalsHistory(selected, 1)
+          .then((rows) => {
+            if (!disposed) setLatest(rows[0] ?? null);
+          })
+          .catch(() => {});
+      void client
+        .listAlerts(20, selected)
+        .then((rows) => {
+          if (!disposed)
+            setAlerts(rows.filter((a) => a.device_id === selected));
+        })
+        .catch(() => {});
+    };
+    load();
+    const stop = client.connectStream(
+      (msg) => {
+        if (msg.type === "vitals" && msg.data.device_id === selected) {
+          const pkt = msg.data;
+          setLatest(pkt);
+          const samples = pkt.ad8232.ecg_samples?.length
+            ? pkt.ad8232.ecg_samples
+            : [pkt.ad8232.ecg_raw];
+          setEcg((prev) => [...prev, ...samples].slice(-ECG_POINTS));
+        } else if (msg.type === "alert" && msg.data.device_id === selected)
+          setAlerts((prev) => [msg.data, ...prev].slice(0, 30));
+      },
+      (status) => {
+        setWsStatus(status);
+        if (status === "open") load();
+      },
+      selected,
+    );
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, [client, selected]);
 
   const handleAck = async (id: number) => {
     try {
@@ -81,7 +125,9 @@ export default function App() {
           <View>
             <Text style={styles.title}>Medical Monitor</Text>
             <Text style={styles.subtitle}>
-              {latest ? `${latest.device_id} (${latest.simulated ? "SIM" : "HW"})` : "Waiting for device..."}
+              {latest
+                ? `${latest.device_id} (${latest.simulated ? "SIM" : "HW"})`
+                : "Waiting for device..."}
             </Text>
           </View>
           <View
@@ -114,11 +160,30 @@ export default function App() {
           </Pressable>
         </View>
 
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          {devices.map((d) => (
+            <Pressable
+              key={d.device_id}
+              onPress={() => setSelected(d.device_id)}
+            >
+              <Text
+                style={{
+                  color: selected === d.device_id ? "#38bdf8" : "#94a3b8",
+                  padding: 8,
+                }}
+              >
+                {d.device_id}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
         <View style={styles.grid}>
           <View style={styles.card}>
             <Text style={styles.cardLabel}>Body Temp</Text>
             <Text style={styles.cardValue}>
-              {latest?.max30205.valid ? `${latest.max30205.temp_c.toFixed(2)} °C` : "--"}
+              {latest?.max30205.valid
+                ? `${latest.max30205.temp_c.toFixed(2)} °C`
+                : "--"}
             </Text>
           </View>
 
@@ -257,7 +322,12 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   cardLabel: { color: "#94a3b8", fontSize: 12 },
-  cardValue: { color: "#f8fafc", fontSize: 22, fontWeight: "700", marginTop: 6 },
+  cardValue: {
+    color: "#f8fafc",
+    fontSize: 22,
+    fontWeight: "700",
+    marginTop: 6,
+  },
   textOk: { color: "#22c55e" },
   textDanger: { color: "#ef4444" },
   panel: {
@@ -295,3 +365,34 @@ const styles = StyleSheet.create({
   },
   ackText: { color: "#e2e8f0", fontSize: 11 },
 });
+
+export default function App() {
+  const [mode, setMode] = useState("raw");
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#020617" }}>
+      <View style={{ flexDirection: "row", gap: 8, padding: 12 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: mode === "raw" }}
+          onPress={() => setMode("raw")}
+        >
+          <Text style={{ color: "#38bdf8", padding: 8 }}>
+            Raw-derived monitoring
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: mode === "supplied" }}
+          onPress={() => setMode("supplied")}
+        >
+          <Text style={{ color: "#38bdf8", padding: 8 }}>Supplied vitals</Text>
+        </Pressable>
+      </View>
+      {mode === "raw" ? (
+        <DerivedMonitor defaultURL={DEFAULT_API_URL} />
+      ) : (
+        <SuppliedApp />
+      )}
+    </SafeAreaView>
+  );
+}

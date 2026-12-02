@@ -1,0 +1,14 @@
+{
+  "protocol_version": 1,
+  "locked_before_evaluation": "2026-12-02",
+  "datasets": {
+    "mitdb": {"version":"1.0.0","development":["100","101"],"evaluation":["103","105","109","111"],"note":"Initial subset; each record is a different subject. Records 201/202 excluded together."},
+    "bidmc": {"version":"1.0.0","development":["bidmc01","bidmc02"],"evaluation":["bidmc03","bidmc04","bidmc05","bidmc06"],"note":"Distinct subject records. Manual labels are breaths, not pulse labels. Reference is monitor HR, independently checked against paired ECG event rate."}
+  },
+  "preprocessing": "Entire recordings; first ECG channel and PLETH; physical units mapped at fixed scale (ECG 2048 + 500 counts/mV, optical 80000 + 10000*PLETH). scipy resample_poly ECG to 500 Hz and PPG to 100 Hz. This is an evaluation-only amplitude/rate adapter, not device calibration. No window-specific normalization, no tuning on evaluation subjects.",
+  "beat_symbols": ["N","L","R","B","A","a","J","S","V","r","F","e","j","n","E","/","f","Q","?"],
+  "matching_tolerance_seconds": 0.1,
+  "window_seconds": 10,
+  "targets": {"ecg_sensitivity":0.95,"ecg_ppv":0.95,"optical_within_5_bpm_fraction":0.9},
+  "coverage_policy": "Report all time windows including warmup. ECG sensitivity and PPV include all annotations and emitted events, plus accepted/rejected window statistics. Optical accepted windows require at least 8 usable per-second rates and finite monitor HR; report rejected windows using all detected pulse intervals where possible. No claim of manually annotated optical pulse accuracy or independent manual stationarity labels."
+}

@@ -53,4 +53,61 @@ export interface MedicalAlert {
 
 export type WsMessage =
   | { type: "vitals"; data: VitalsPacket }
-  | { type: "alert"; data: MedicalAlert };
+  | { type: "alert"; data: MedicalAlert }
+  | { type: "derived_measurement"; data: DerivedRecord }
+  | { type: "waveform_chunk"; data: DerivedRecord };
+
+export interface RawSample {
+  type: "ecg" | "ppg" | "temperature";
+  t_us: string;
+  segment: string;
+  adc?: number;
+  raw?: number;
+  red?: number;
+  ir?: number;
+  leads_off?: number;
+}
+export interface DerivedRecord {
+  id: number;
+  device_id: string;
+  session_id: string;
+  sequence: string;
+  batch_id: number;
+  start_batch_id: number;
+  processor_version: string;
+  metric: string;
+  value: number | null;
+  unit: string;
+  start_us: string;
+  end_us: string;
+  state: "warming_up" | "usable" | "unavailable";
+  reasons: string[];
+  segment: string;
+  landmark?: string;
+  latency_us: string;
+  instantaneous_rate?: number;
+  samples?: RawSample[];
+  observed_at: string | null;
+  experimental: boolean;
+}
+export interface DerivedDevice {
+  device_id: string;
+  session_id: string;
+  processor_version: string;
+  latest: DerivedRecord[];
+}
+export interface DerivedQuery {
+  session_id?: string;
+  processor_version?: string;
+  after_id?: number;
+  limit?: number;
+}
+export interface ProcessingHealth {
+  enabled: boolean;
+  processor_version: string;
+  cursor: number;
+  backlog: number;
+  failures: number;
+  last_error?: string;
+  last_successful_commit: string | null;
+}

@@ -397,6 +397,10 @@ Raw pagination accepts `after_id` and `limit`: the default limit is **100**, cap
 at **1,000**. Use the final returned insertion ID as the next `after_id`. Each
 result includes receipt metadata and the stored JSON payload.
 
+Alert history accepts an optional `device_id` query parameter. Filtering happens
+before `limit`, so `/api/v1/alerts?device_id=my-device&limit=20` returns that
+device's latest alerts even when other devices produce more recent alerts.
+
 Raw batches are unique by `(device_id, session_id, sequence)`. Exact byte retries
 are ignored; conflicting payloads with that identity are rejected. Empty batches,
 new sessions, sequence gaps, and out-of-order arrivals are accepted. Unsigned
@@ -455,6 +459,44 @@ Firmware host checks require Clang/Clang++, Python, and ASan/UBSan support. The
 broker integration test takes roughly two minutes because it replays both
 captures at recorded cadence.
 
+### GitHub Actions and Android APK
+
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests, and can also be
+started manually from the Actions tab. It checks backend tests with the race
+detector, Go vet and command builds, real MQTT replay/reconnection, shared tests,
+workspace type checks, the web build and browser smoke flow, Android JavaScript
+export, firmware host sanitizers/Python tests, WebAssembly sensor models, and
+production/fault ESP32-S3 builds with ESP-IDF v5.5.
+
+The `android-apk` job generates the native project using
+[Expo Prebuild](https://docs.expo.dev/guides/adopting-prebuild/) and builds a
+standalone release-variant APK with the template's debug signing key. Download
+`medical-monitor-android-apk` from a successful run's artifacts, unzip it, and
+install the APK on Android. It includes the JavaScript bundle and needs no Metro
+server or Expo account. This is a testing build, not a store-signed release.
+Artifacts are retained for 14 days.
+
+Optionally set the repository Actions variable `EXPO_PUBLIC_API_URL` to a backend
+URL reachable from the phone. The default Android URL targets the emulator's
+host (`http://10.0.2.2:8080`); a physical phone can enter its backend URL using
+the app's Connect field. HTTP access is enabled for the local development API.
+SDK 53 uses hoisted workspace dependencies as recommended by the
+[Expo monorepo guide](https://docs.expo.dev/guides/monorepos/).
+
+The browser smoke job creates an isolated broker, replays both recordings, and
+cleans up its processes. To run it locally after `pnpm build:web`, install
+Playwright/Chromium as described in [PROCESSING.md](services/backend/PROCESSING.md)
+and run `PLAYWRIGHT_MODULE=/path/to/playwright bash scripts/ci-web-smoke.sh`.
+Ports 8080 and 5173 must be free.
+
+The public-data physiological benchmark is opt-in through the manual workflow's
+`physiological_benchmark` input. It verifies dataset checksums, uploads results,
+and fails if the frozen targets are missed. The recorded ECG PPV target is
+currently unmet; software CI does not establish clinical validation. Fresh Wokwi
+network simulations and physical-device
+tests still require their documented credentials, gateway, or hardware and are
+not part of the automatic checks.
+
 Verified software evidence includes byte-for-byte comparison of **3,026 nominal**
 and **3,010 fault** batches after storage, SQLite reopening, transactional
 rollback, duplicate/conflict handling, pagination, and broker reconnection.
@@ -489,6 +531,9 @@ infra/
 ```
 
 ## Roadmap
+
+The [physiological processing reference plan](PHYSIOLOGICAL_PROCESSING_PLAN.md)
+records the eight implementation phases, dependencies, and validation gates.
 
 - Verify firmware MQTT operation, radio reliability, and acquisition timing on
   the physical board, including outages and blocked publishing.

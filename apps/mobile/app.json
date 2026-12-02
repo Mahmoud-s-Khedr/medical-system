@@ -9,9 +9,13 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.medicalsystem.monitor",
       "adaptiveIcon": {
         "backgroundColor": "#020617"
       }
-    }
+    },
+    "plugins": [
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
   }
 }

@@ -1,4 +1,13 @@
-import type { DeviceSummary, MedicalAlert, VitalsPacket, WsMessage } from "./types";
+import type {
+  DerivedDevice,
+  DerivedRecord,
+  DerivedQuery,
+  ProcessingHealth,
+  DeviceSummary,
+  MedicalAlert,
+  VitalsPacket,
+  WsMessage,
+} from "./types";
 
 export class MedicalApiClient {
   private readonly baseUrl: string;
@@ -19,7 +28,11 @@ export class MedicalApiClient {
     return res.json() as Promise<T>;
   }
 
-  async getHealth(): Promise<{ status: string; mqtt_connected: boolean }> {
+  async getHealth(): Promise<{
+    status: string;
+    mqtt_connected: boolean;
+    processing: ProcessingHealth;
+  }> {
     return this.request("/api/v1/health");
   }
 
@@ -27,18 +40,58 @@ export class MedicalApiClient {
     return this.request("/api/v1/devices");
   }
 
-  async getVitalsHistory(deviceId: string, limit = 100): Promise<VitalsPacket[]> {
+  async getVitalsHistory(
+    deviceId: string,
+    limit = 100,
+  ): Promise<VitalsPacket[]> {
     const params = new URLSearchParams({ limit: String(limit) });
-    return this.request(`/api/v1/devices/${encodeURIComponent(deviceId)}/vitals?${params}`);
+    return this.request(
+      `/api/v1/devices/${encodeURIComponent(deviceId)}/vitals?${params}`,
+    );
   }
 
-  async listAlerts(limit = 50): Promise<MedicalAlert[]> {
+  async listAlerts(limit = 50, deviceId?: string): Promise<MedicalAlert[]> {
     const params = new URLSearchParams({ limit: String(limit) });
+    if (deviceId) params.set("device_id", deviceId);
     return this.request(`/api/v1/alerts?${params}`);
   }
 
   async acknowledgeAlert(alertId: number): Promise<void> {
     await this.request(`/api/v1/alerts/${alertId}/ack`, { method: "POST" });
+  }
+
+  listDerivedDevices(): Promise<DerivedDevice[]> {
+    return this.request("/api/v1/derived/devices");
+  }
+
+  getDerivedHistory(
+    deviceId: string,
+    kind: "measurements" | "events",
+    query: DerivedQuery = {},
+  ): Promise<DerivedRecord[]> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query))
+      if (value !== undefined) params.set(key, String(value));
+    return this.request(
+      `/api/v1/derived/devices/${encodeURIComponent(deviceId)}/${kind}?${params}`,
+    );
+  }
+
+  getWaveforms(
+    deviceId: string,
+    query: {
+      session_id?: string;
+      processor_version?: string;
+      end_us?: string;
+      duration_us?: string;
+    } = {},
+  ): Promise<DerivedRecord[]> {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query))
+      if (value !== undefined) params.set(key, value);
+    return this.request(
+      `/api/v1/derived/devices/${encodeURIComponent(deviceId)}/waveforms?${params}`,
+    );
   }
 
   connectStream(

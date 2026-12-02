@@ -93,11 +93,15 @@ CREATE TABLE IF NOT EXISTS alerts (
 );
 
 CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(id DESC);
+CREATE INDEX IF NOT EXISTS idx_alerts_device ON alerts(device_id, id DESC);
 `
 	if _, err := s.db.Exec(schema); err != nil {
 		return fmt.Errorf("migrate sqlite: %w", err)
 	}
-	return s.migrateRaw()
+	if err := s.migrateRaw(); err != nil {
+		return err
+	}
+	return s.migrateDerived()
 }
 
 func (s *Store) SaveVitals(ctx context.Context, p *model.VitalsPacket) error {
@@ -247,15 +251,24 @@ func (s *Store) SaveAlert(ctx context.Context, a *model.MedicalAlert) error {
 }
 
 func (s *Store) ListAlerts(ctx context.Context, limit int) ([]model.MedicalAlert, error) {
+	return s.ListAlertsForDevice(ctx, "", limit)
+}
+
+func (s *Store) ListAlertsForDevice(ctx context.Context, deviceID string, limit int) ([]model.MedicalAlert, error) {
 	if limit <= 0 || limit > 500 {
 		limit = 50
 	}
-	rows, err := s.db.QueryContext(ctx, `
+	query := `
 		SELECT id, device_id, severity, code, message, created_at, acknowledged
-		FROM alerts
-		ORDER BY id DESC
-		LIMIT ?
-	`, limit)
+		FROM alerts`
+	args := []any{}
+	if deviceID != "" {
+		query += ` WHERE device_id = ?`
+		args = append(args, deviceID)
+	}
+	query += ` ORDER BY id DESC LIMIT ?`
+	args = append(args, limit)
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}

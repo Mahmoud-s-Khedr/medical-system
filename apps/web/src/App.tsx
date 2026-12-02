@@ -1,3 +1,4 @@
+import { DerivedMonitor } from "./components/DerivedMonitor";
 import { useEffect, useMemo, useState } from "react";
 import {
   MedicalApiClient,
@@ -12,7 +13,7 @@ const API_URL =
   import.meta.env.VITE_API_URL?.toString() || "http://localhost:8080";
 const ECG_BUFFER_LEN = 350;
 
-export default function App() {
+function SuppliedApp() {
   const client = useMemo(() => new MedicalApiClient(API_URL), []);
 
   const [wsStatus, setWsStatus] = useState<"connecting" | "open" | "closed">(
@@ -26,63 +27,72 @@ export default function App() {
   );
   const [alerts, setAlerts] = useState<MedicalAlert[]>([]);
 
-  // Initial load of devices & alerts
   useEffect(() => {
-    client
-      .listDevices()
-      .then((list) => {
-        setDevices(list);
-        if (list.length > 0) {
-          setSelectedDevice((prev) => prev || list[0].device_id);
-          if (list[0].latest) setLatest(list[0].latest);
-        }
-      })
-      .catch(() => {});
-
-    client
-      .listAlerts(30)
-      .then(setAlerts)
-      .catch(() => {});
+    let disposed = false;
+    const load = () =>
+      client
+        .listDevices()
+        .then((list) => {
+          if (disposed) return;
+          setDevices(list);
+          setSelectedDevice((prev) => prev || list[0]?.device_id || "");
+        })
+        .catch(() => {});
+    void load();
+    const timer = setInterval(load, 5000);
+    return () => {
+      disposed = true;
+      clearInterval(timer);
+    };
   }, [client]);
-
-  // Live WebSocket stream
   useEffect(() => {
-    return client.connectStream(
+    let disposed = false;
+    setLatest(null);
+    setEcgBuffer([]);
+    setAlerts([]);
+    const recover = () => {
+      if (selectedDevice)
+        void client
+          .getVitalsHistory(selectedDevice, 1)
+          .then((rows) => {
+            if (!disposed) setLatest(rows[0] ?? null);
+          })
+          .catch(() => {});
+      void client
+        .listAlerts(30, selectedDevice)
+        .then((rows) => {
+          if (!disposed)
+            setAlerts(rows.filter((a) => a.device_id === selectedDevice));
+        })
+        .catch(() => {});
+    };
+    recover();
+    const stop = client.connectStream(
       (msg) => {
-        if (msg.type === "vitals") {
+        if (msg.type === "vitals" && msg.data.device_id === selectedDevice) {
           const pkt = msg.data;
-          setDevices((prev) => {
-            const exists = prev.some((d) => d.device_id === pkt.device_id);
-            const summary: DeviceSummary = {
-              device_id: pkt.device_id,
-              firmware: pkt.firmware,
-              simulated: pkt.simulated,
-              last_seen: pkt.received_at,
-              latest: pkt,
-            };
-            if (!exists) return [summary, ...prev];
-            return prev.map((d) => (d.device_id === pkt.device_id ? summary : d));
-          });
-
-          setSelectedDevice((curr) => {
-            const active = curr || pkt.device_id;
-            if (active === pkt.device_id) {
-              setLatest(pkt);
-              const incoming =
-                pkt.ad8232.ecg_samples && pkt.ad8232.ecg_samples.length > 0
-                  ? pkt.ad8232.ecg_samples
-                  : [pkt.ad8232.leads_off ? 2048 : pkt.ad8232.ecg_raw];
-              setEcgBuffer((buf) => [...buf, ...incoming].slice(-ECG_BUFFER_LEN));
-            }
-            return active;
-          });
-        } else if (msg.type === "alert") {
+          setLatest(pkt);
+          const incoming = pkt.ad8232.ecg_samples?.length
+            ? pkt.ad8232.ecg_samples
+            : [pkt.ad8232.ecg_raw];
+          setEcgBuffer((buf) => [...buf, ...incoming].slice(-ECG_BUFFER_LEN));
+        } else if (
+          msg.type === "alert" &&
+          msg.data.device_id === selectedDevice
+        )
           setAlerts((prev) => [msg.data, ...prev].slice(0, 50));
-        }
       },
-      setWsStatus,
+      (status) => {
+        setWsStatus(status);
+        if (status === "open") recover();
+      },
+      selectedDevice,
     );
-  }, [client]);
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, [client, selectedDevice]);
 
   const handleAck = async (id: number) => {
     try {
@@ -159,7 +169,11 @@ export default function App() {
               : "ok"
           }
           subtitle={
-            latest ? (latest.max30205.valid ? "Sensor OK" : "Read error") : "Waiting for data"
+            latest
+              ? latest.max30205.valid
+                ? "Sensor OK"
+                : "Read error"
+              : "Waiting for data"
           }
         />
 
@@ -251,7 +265,8 @@ export default function App() {
                   <div>
                     <p className="text-slate-200">{a.message}</p>
                     <p className="text-xs text-slate-500">
-                      {a.device_id} • {new Date(a.created_at).toLocaleTimeString()}
+                      {a.device_id} •{" "}
+                      {new Date(a.created_at).toLocaleTimeString()}
                     </p>
                   </div>
                 </div>
@@ -271,5 +286,33 @@ export default function App() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = useState("raw");
+  return (
+    <>
+      <nav
+        className="mx-auto flex max-w-6xl gap-3 px-6 pt-5"
+        aria-label="Monitoring mode"
+      >
+        <button
+          className="rounded border border-slate-700 px-3 py-2 text-slate-200"
+          aria-pressed={mode === "raw"}
+          onClick={() => setMode("raw")}
+        >
+          Raw-derived monitoring
+        </button>
+        <button
+          className="rounded border border-slate-700 px-3 py-2 text-slate-200"
+          aria-pressed={mode === "supplied"}
+          onClick={() => setMode("supplied")}
+        >
+          Supplied vitals
+        </button>
+      </nav>
+      {mode === "raw" ? <DerivedMonitor /> : <SuppliedApp />}
+    </>
   );
 }

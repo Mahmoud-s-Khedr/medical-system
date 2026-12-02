@@ -5,5 +5,9 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["App.tsx", "src"]
+  "include": [
+    "App.tsx",
+    "src",
+    "index.ts"
+  ]
 }

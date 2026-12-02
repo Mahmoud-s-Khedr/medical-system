@@ -15,6 +15,7 @@ import (
 	"medical-system/backend/internal/config"
 	"medical-system/backend/internal/model"
 	"medical-system/backend/internal/mqtt"
+	"medical-system/backend/internal/processing"
 	"medical-system/backend/internal/storage"
 	"medical-system/backend/internal/ws"
 )
@@ -29,6 +30,11 @@ func main() {
 	defer func() { _ = store.Close() }()
 
 	hub := ws.NewHub()
+	processingCtx, stopProcessing := context.WithCancel(context.Background())
+	worker := processing.NewWorker(store, hub.Broadcast, cfg.ProcessingEnabled)
+	processingDone := make(chan struct{})
+	go func() { defer close(processingDone); worker.Run(processingCtx) }()
+	defer func() { stopProcessing(); <-processingDone }()
 	evaluator := alerts.NewEvaluator(15 * time.Second)
 
 	ingest := func(ctx context.Context, p model.VitalsPacket) error {
@@ -66,12 +72,12 @@ func main() {
 
 	srv := &http.Server{
 		Addr: cfg.HTTPAddr,
-		Handler: api.NewHandler(store, hub, ingest, mqttConnected, func() mqtt.RawHealth {
+		Handler: api.NewProcessingHandler(store, hub, ingest, mqttConnected, func() mqtt.RawHealth {
 			if rawSub != nil {
 				return rawSub.Health()
 			}
 			return mqtt.RawHealth{}
-		}),
+		}, worker.Health),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

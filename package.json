@@ -12,6 +12,7 @@
     "build:web": "pnpm --filter @medical/web build",
     "build:backend": "cd services/backend && go build -o bin/server ./cmd/server",
     "test:backend": "cd services/backend && go test ./...",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test:shared": "./scripts/test-shared.sh"
   }
 }

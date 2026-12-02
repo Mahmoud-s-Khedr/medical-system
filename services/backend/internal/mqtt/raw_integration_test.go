@@ -16,6 +16,7 @@ import (
 
 	paho "github.com/eclipse/paho.mqtt.golang"
 	"medical-system/backend/internal/model"
+	"medical-system/backend/internal/processing"
 	"medical-system/backend/internal/storage"
 )
 
@@ -73,6 +74,11 @@ func TestRawBrokerIntegration(t *testing.T) {
 				t.Fatal(e)
 			}
 			defer store.Close()
+			processingCtx, stopProcessing := context.WithCancel(context.Background())
+			worker := processing.NewWorker(store, nil, true)
+			processingDone := make(chan struct{})
+			go func() { defer close(processingDone); worker.Run(processingCtx) }()
+			defer func() { stopProcessing(); <-processingDone }()
 			sub := NewRawSubscriber(broker, name+"-"+capture, store)
 			sub.Start()
 			defer sub.Close()
@@ -130,6 +136,20 @@ func TestRawBrokerIntegration(t *testing.T) {
 				t.Fatal(compared, len(source))
 			}
 			t.Logf("compared all %d stored payloads byte for byte", compared)
+			eventually(t, func() bool { return worker.Health(context.Background()).Backlog == 0 })
+			h := worker.Health(context.Background())
+			if h.Failures != 0 || h.Cursor == 0 {
+				t.Fatalf("processing health: %+v", h)
+			}
+			derived, e := store.DerivedDevices(context.Background(), processing.Version)
+			if e != nil || len(derived) != 1 || len(derived[0].Latest) != 3 {
+				t.Fatalf("derived summaries: %+v %v", derived, e)
+			}
+			waves, e := store.Waveforms(context.Background(), "test-"+capture, "", processing.Version, 0, 10000000)
+			if e != nil || len(waves) == 0 {
+				t.Fatalf("waveforms: %d %v", len(waves), e)
+			}
+			t.Logf("processing consumed cursor %d with zero backlog and %d waveform chunks", h.Cursor, len(waves))
 		})
 	}
 	t.Run("reconnect", func(t *testing.T) {
