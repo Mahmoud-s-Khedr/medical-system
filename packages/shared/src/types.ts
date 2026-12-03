@@ -95,10 +95,14 @@ export interface DerivedDevice {
   session_id: string;
   processor_version: string;
   latest: DerivedRecord[];
+  last_raw_received_at?: string | null;
+  acquisition_end_us?: string | null;
 }
 export interface DerivedQuery {
   session_id?: string;
   processor_version?: string;
+  start_us?: string;
+  end_us?: string;
   after_id?: number;
   limit?: number;
 }

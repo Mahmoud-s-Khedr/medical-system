@@ -77,6 +77,26 @@ export class MedicalApiClient {
     );
   }
 
+  getTrends(
+    deviceId: string,
+    query: {
+      session_id?: string;
+      processor_version?: string;
+      end_us?: string;
+      duration_us?: string;
+    } = {},
+  ): Promise<DerivedRecord[]> {
+    const params = new URLSearchParams(
+      Object.entries(query).filter(([, v]) => v !== undefined) as [
+        string,
+        string,
+      ][],
+    );
+    return this.request(
+      `/api/v1/derived/devices/${encodeURIComponent(deviceId)}/trends?${params}`,
+    );
+  }
+
   getWaveforms(
     deviceId: string,
     query: {

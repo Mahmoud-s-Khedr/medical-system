@@ -48,8 +48,10 @@ type ProcessingHealth struct {
 	LastCommit *time.Time `json:"last_successful_commit"`
 }
 type DerivedDevice struct {
-	DeviceID  string             `json:"device_id"`
-	SessionID string             `json:"session_id"`
-	Version   string             `json:"processor_version"`
-	Latest    []ProcessingRecord `json:"latest"`
+	DeviceID       string             `json:"device_id"`
+	SessionID      string             `json:"session_id"`
+	Version        string             `json:"processor_version"`
+	Latest         []ProcessingRecord `json:"latest"`
+	LastRawReceipt *time.Time         `json:"last_raw_received_at"`
+	AcquisitionEnd *uint64            `json:"acquisition_end_us,string"`
 }

@@ -60,15 +60,23 @@ JSON strings. Do not convert an absolute microsecond timestamp to a JavaScript
 `number`; subtract using `BigInt` before display conversion.
 
 - `GET /api/v1/derived/devices`: current-version device/session summaries and
-  latest per-metric state. `processor_version` selects older results.
+  latest per-metric state, `last_raw_received_at`, and `acquisition_end_us` for
+  the selected session. These delivery fields are not an acquisition clock anchor.
+  `processor_version` selects older results.
 - `GET /api/v1/derived/devices/{id}/measurements`: insertion-ordered history.
 - `GET /api/v1/derived/devices/{id}/events`: insertion-ordered beat/pulse history.
+- `GET /api/v1/derived/devices/{id}/trends`: latest existing result per metric per
+  acquisition-second bucket, including unavailable results. Accepts `session_id`,
+  `processor_version`, `end_us`, and `duration_us` (1–300,000,000 µs, default five
+  minutes). End defaults to the latest measurement. Timestamp comparisons and
+  buckets preserve the full unsigned range; results are acquisition-ordered.
 - `GET /api/v1/derived/devices/{id}/waveforms`: full-resolution waveform chunks.
 - `GET /api/v1/health`: processing enablement, method, committed cursor, backlog,
   process failure count, last error, and persisted last successful commit time.
 
 History accepts `session_id`, `processor_version`, `after_id`, and `limit`
-(default 100, capped at 1,000). Page using the last returned insertion ID.
+(default 100, capped at 1,000), plus inclusive acquisition-time `start_us` and
+`end_us` filters. Page using the last returned insertion ID.
 Waveforms accept `session_id`, `processor_version`, `end_us`, `duration_us`;
 end defaults to the latest stored acquisition end and duration defaults to
 10,000,000 µs. Duration must be 1–10,000,000 µs. The window is inclusive. Windows exceeding 1,000 stored chunks return HTTP 413
@@ -92,14 +100,22 @@ asynchronous loads and stream subscriptions.
 
 Device timestamps are boot-relative. The current firmware protocol has no
 trustworthy wall-clock acquisition anchor or recording/live indicator. Therefore
-`observed_at` is null for these raw-derived records. Both apps explicitly label
-them as history with unknown acquisition age, show recorded values in the history
-text, and show `--` as the current value. Receipt/processing time never makes a
-replayed capture appear freshly acquired. The shared display logic supports a
-trustworthy source `observed_at` and makes its current value stale after five
-seconds; the backend does not fabricate that anchor. Enabling current live values
-requires an independently justified acquisition clock mapping. This is a remaining
-integration limitation, not a completed device-freshness validation gate.
+`observed_at` is null for these raw-derived records. The web view prominently
+shows usable values as **Latest recorded**, with acquisition age and quality stated
+separately from browser connection and batch delivery. A newer unavailable state
+shows `--`; it never falls back to an older successful value. Mobile keeps its
+existing current-value display and five-second freshness behavior. The backend
+never fabricates an acquisition anchor from receipt or processing time.
+
+The web Monitoring view uses a display-only trailing one-second baseline,
+fixed default gain, extrema-preserving drawing, and full-resolution cursor
+inspection. Diagnostics retains original counts and manual axis fitting.
+Charts can pause independently of measurement cards and delivery state; device
+or session changes clear the paused view. Trends recover five minutes initially
+and on reconnect, reconcile ten seconds every five seconds, and merge committed
+WebSocket measurements. Unavailable intervals break the trace. Adult resting
+rate bands are informational; contact temperature has its own explanatory
+reference and no normal/abnormal band. None of this changes processing or alerts.
 
 ## Verification
 

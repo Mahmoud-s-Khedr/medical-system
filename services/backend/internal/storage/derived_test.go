@@ -73,6 +73,9 @@ func TestLatestSessionDoesNotRewind(t *testing.T) {
 	if err != nil || len(devices) != 1 || devices[0].SessionID != sessions[1] || *devices[0].Latest[0].Value != 2 {
 		t.Fatal(devices, err)
 	}
+	if devices[0].LastRawReceipt == nil || devices[0].AcquisitionEnd == nil || *devices[0].AcquisitionEnd != ^uint64(0) || devices[0].Latest[0].ObservedAt != nil {
+		t.Fatal("receipt/acquisition precision or source anchor changed", devices[0])
+	}
 	rows, err := s.DerivedHistory(ctx, "measurements", "test", sessions[0], "v1", 0, 100)
 	if err != nil || len(rows) != 2 || *rows[1].Value != 3 {
 		t.Fatal(rows, err)
@@ -108,5 +111,46 @@ func TestWaveformWindowBounds(t *testing.T) {
 	}
 	if _, err = s.Waveforms(ctx, "test", "a", "v1", r.EndUS, 10000000); err != ErrWaveformLimit {
 		t.Fatal("silently truncated full-resolution window", err)
+	}
+}
+
+func TestTrendWindowsAndEventTimePrecision(t *testing.T) {
+	s, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := context.Background()
+	origin := ^uint64(0) - 400000000
+	rows := []model.ProcessingRecord{}
+	for i := 0; i < 400; i++ {
+		value := float64(i)
+		rows = append(rows, model.ProcessingRecord{DeviceID: "test", SessionID: "s", Metric: "contact_temperature", BatchID: 1, EndUS: origin + uint64(i)*1000000, Value: &value, State: "usable"})
+	}
+	last := rows[len(rows)-1]
+	last.EndUS += 1
+	last.State = "unavailable"
+	last.Value = nil
+	rows = append(rows, last)
+	if err = s.CommitProcessing(ctx, "v1", 1, []byte(`{}`), map[string][]model.ProcessingRecord{"measurements": rows, "events": {last}}); err != nil {
+		t.Fatal(err)
+	}
+	trends, err := s.Trends(ctx, "test", "s", "v1", last.EndUS, 300000000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(trends) > 301 || len(trends) < 300 || trends[len(trends)-1].Value != nil || trends[len(trends)-1].EndUS != last.EndUS {
+		t.Fatal("bucket or unsigned time lost", len(trends))
+	}
+	if _, err = s.Trends(ctx, "test", "s", "v1", 0, 300000001); err == nil {
+		t.Fatal("unbounded query accepted")
+	}
+	events, err := s.DerivedHistory(ctx, "events", "test", "s", "v1", 0, 100, last.EndUS, last.EndUS)
+	if err != nil || len(events) != 1 {
+		t.Fatal(events, err)
+	}
+	events, err = s.DerivedHistory(ctx, "events", "test", "s", "v1", 0, 100, 0, last.EndUS-1)
+	if err != nil || len(events) != 0 {
+		t.Fatal(events, err)
 	}
 }

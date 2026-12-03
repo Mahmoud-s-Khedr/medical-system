@@ -39,6 +39,7 @@ func NewHandler(
 		s.rawHealth = rawHealth[0]
 	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/trends", s.handleTrends)
 	mux.HandleFunc("GET /api/v1/derived/devices", s.handleDerivedDevices)
 	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/measurements", s.handleDerivedHistory)
 	mux.HandleFunc("GET /api/v1/derived/devices/{deviceId}/events", s.handleDerivedHistory)

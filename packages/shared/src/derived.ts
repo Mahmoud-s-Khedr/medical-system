@@ -1,3 +1,4 @@
+import { mergeTrends } from "./monitoring";
 import type { DerivedDevice, DerivedRecord, RawSample } from "./types";
 import type { MedicalApiClient } from "./client";
 
@@ -68,14 +69,21 @@ export function watchDerived(
     session: string,
   ) => void,
   onStatus: (status: string) => void,
+  onHistory?: (trends: DerivedRecord[], events: DerivedRecord[]) => void,
 ): () => void {
   let disposed = false,
     generation = 0,
     session = "",
     latest: DerivedRecord[] = [],
-    waves: DerivedRecord[] = [];
+    waves: DerivedRecord[] = [],
+    trends: DerivedRecord[] = [],
+    events: DerivedRecord[] = [];
+  let fullHistory = true;
   const emit = () => {
-    if (!disposed) onData(latest, waves, session);
+    if (!disposed) {
+      onData(latest, waves, session);
+      onHistory?.(trends, events);
+    }
   };
   let refreshing = false,
     refreshAgain = false;
@@ -94,6 +102,9 @@ export function watchDerived(
         latest = [];
         waves = [];
         session = "";
+        trends = [];
+        events = [];
+        fullHistory = true;
         emit();
         return;
       }
@@ -105,10 +116,31 @@ export function watchDerived(
           ? latest.filter((r) => r.processor_version === d.processor_version)
           : [],
       );
-      if (!sameSession) waves = [];
+      if (!sameSession) {
+        waves = [];
+        trends = [];
+        events = [];
+        fullHistory = true;
+      }
       // Measurements and the active session remain available even if waveform
       // recovery fails. Later refreshes retry waveforms independently.
       emit();
+      if (onHistory) {
+        const full = fullHistory;
+        try {
+          const rows = await client.getTrends(device, {
+            session_id: session,
+            processor_version: d.processor_version,
+            duration_us: full ? "300000000" : "10000000",
+          });
+          if (disposed || token !== generation) return;
+          trends = mergeTrends(trends, rows);
+          fullHistory = false;
+          emit();
+        } catch (error) {
+          if (!disposed) onStatus(String(error));
+        }
+      }
       const chunks = await client.getWaveforms(device, {
         session_id: d.session_id,
         processor_version: d.processor_version,
@@ -116,6 +148,31 @@ export function watchDerived(
       if (disposed || token !== generation) return;
       waves = mergeChunks(waves, chunks);
       emit();
+      if (onHistory && waves.length) {
+        const end = waves.reduce(
+          (t, r) => (BigInt(r.end_us) > t ? BigInt(r.end_us) : t),
+          0n,
+        );
+        const start = end > 10000000n ? end - 10000000n : 0n;
+        let after = 0;
+        const recovered: DerivedRecord[] = [];
+        for (;;) {
+          const page = await client.getDerivedHistory(device, "events", {
+            session_id: session,
+            processor_version: d.processor_version,
+            start_us: String(start),
+            end_us: String(end),
+            after_id: after,
+            limit: 1000,
+          });
+          if (disposed || token !== generation) return;
+          recovered.push(...page);
+          if (page.length < 1000) break;
+          after = page[page.length - 1].id;
+        }
+        events = recovered;
+        emit();
+      }
     } catch (error) {
       if (!disposed) onStatus(String(error));
     } finally {
@@ -137,14 +194,18 @@ export function watchDerived(
         void refresh();
         return;
       }
-      if (msg.type === "derived_measurement")
+      if (msg.type === "derived_measurement") {
         latest = mergeMeasurements(latest, [r]);
-      else waves = mergeChunks(waves, [r]);
+        if (onHistory) trends = mergeTrends(trends, [r]);
+      } else waves = mergeChunks(waves, [r]);
       emit();
     },
     (status) => {
       onStatus(status);
-      if (status === "open") void refresh();
+      if (status === "open") {
+        fullHistory = true;
+        void refresh();
+      }
     },
     device,
   );

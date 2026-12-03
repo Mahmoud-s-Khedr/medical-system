@@ -75,12 +75,12 @@ func TestDerivedAPIAndCommittedStream(t *testing.T) {
 	if w.Code != 200 {
 		t.Fatal(w.Code)
 	}
-	for _, path := range []string{"measurements?after_id=-1", "events?limit=0", "events?after_id=18446744073709551615", "waveforms?duration_us=10000001", "waveforms?end_us=-1"} {
+	for _, path := range []string{"measurements?after_id=-1", "events?limit=0", "events?after_id=18446744073709551615", "waveforms?duration_us=10000001", "waveforms?end_us=-1", "events?start_us=-1", "events?start_us=2&end_us=1", "trends?duration_us=300000001", "trends?duration_us=0", "trends?end_us=18446744073709551616"} {
 		if w = get("/api/v1/derived/devices/test/" + path); w.Code != 400 {
 			t.Fatal(path, w.Code)
 		}
 	}
-	for _, path := range []string{"/api/v1/derived/devices", "/api/v1/derived/devices/test/events", "/api/v1/derived/devices/test/waveforms", "/api/v1/health"} {
+	for _, path := range []string{"/api/v1/derived/devices", "/api/v1/derived/devices/test/trends", "/api/v1/derived/devices/test/events", "/api/v1/derived/devices/test/waveforms", "/api/v1/health"} {
 		if w = get(path); w.Code != 200 {
 			t.Fatal(path, w.Code, w.Body.String())
 		}

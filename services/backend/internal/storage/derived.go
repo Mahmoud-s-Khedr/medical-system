@@ -15,7 +15,7 @@ var ErrWaveformLimit = errors.New("waveform window exceeds 1000 chunks; request 
 
 func (s *Store) migrateDerived() error {
 	for _, name := range []string{"measurements", "events", "issues", "waveforms"} {
-		_, err := s.db.Exec(`CREATE TABLE IF NOT EXISTS derived_` + name + ` (id INTEGER PRIMARY KEY AUTOINCREMENT, device TEXT NOT NULL, session TEXT NOT NULL, version TEXT NOT NULL, batch_id INTEGER NOT NULL, ordinal INTEGER NOT NULL, end_us TEXT NOT NULL, data BLOB NOT NULL, UNIQUE(version,batch_id,ordinal)); CREATE INDEX IF NOT EXISTS idx_derived_` + name + ` ON derived_` + name + `(device,version,session,id);`)
+		_, err := s.db.Exec(`CREATE TABLE IF NOT EXISTS derived_` + name + ` (id INTEGER PRIMARY KEY AUTOINCREMENT, device TEXT NOT NULL, session TEXT NOT NULL, version TEXT NOT NULL, batch_id INTEGER NOT NULL, ordinal INTEGER NOT NULL, end_us TEXT NOT NULL, data BLOB NOT NULL, UNIQUE(version,batch_id,ordinal)); CREATE INDEX IF NOT EXISTS idx_derived_` + name + ` ON derived_` + name + `(device,version,session,id); CREATE INDEX IF NOT EXISTS idx_window_` + name + ` ON derived_` + name + `(device,version,session,end_us,id);`)
 		if err != nil {
 			return err
 		}
@@ -108,7 +108,7 @@ func (s *Store) CommitProcessing(ctx context.Context, version string, cursor int
 	}
 	return tx.Commit()
 }
-func (s *Store) DerivedHistory(ctx context.Context, kind, device, session, version string, after int64, limit int) ([]model.ProcessingRecord, error) {
+func (s *Store) DerivedHistory(ctx context.Context, kind, device, session, version string, after int64, limit int, bounds ...uint64) ([]model.ProcessingRecord, error) {
 	if kind != "measurements" && kind != "events" && kind != "issues" && kind != "waveforms" {
 		return nil, fmt.Errorf("invalid record kind")
 	}
@@ -118,7 +118,14 @@ func (s *Store) DerivedHistory(ctx context.Context, kind, device, session, versi
 	if limit > 1000 {
 		limit = 1000
 	}
-	rows, err := s.db.QueryContext(ctx, `SELECT data FROM derived_`+kind+` WHERE device=? AND (?='' OR session=?) AND version=? AND id>? ORDER BY id LIMIT ?`, device, session, session, version, after, limit)
+	start, end := uint64(0), ^uint64(0)
+	if len(bounds) > 0 {
+		start = bounds[0]
+	}
+	if len(bounds) > 1 {
+		end = bounds[1]
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT data FROM derived_`+kind+` WHERE device=? AND (?='' OR session=?) AND version=? AND id>? AND end_us>=? AND end_us<=? ORDER BY id LIMIT ?`, device, session, session, version, after, fmt.Sprintf("%020d", start), fmt.Sprintf("%020d", end), limit)
 	if err != nil {
 		return nil, err
 	}
@@ -167,7 +174,31 @@ func (s *Store) DerivedDevices(ctx context.Context, version string) ([]model.Der
 			seen[key] = true
 		}
 	}
-	return out, rows.Err()
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	for i := range out {
+		var receipt, end string
+		err = s.db.QueryRowContext(ctx, `SELECT received_at,end_us FROM raw_batches WHERE device_id=? AND session_id=? ORDER BY id DESC LIMIT 1`, out[i].DeviceID, out[i].SessionID).Scan(&receipt, &end)
+		if err == sql.ErrNoRows {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		t, e := time.Parse(time.RFC3339Nano, receipt)
+		if e != nil {
+			return nil, e
+		}
+		u, e := strconv.ParseUint(end, 10, 64)
+		if e != nil {
+			return nil, e
+		}
+		out[i].LastRawReceipt = &t
+		out[i].AcquisitionEnd = &u
+	}
+	return out, nil
 }
 func (s *Store) ProcessingBacklog(ctx context.Context, cursor int64) (int64, error) {
 	var n int64
@@ -245,4 +276,54 @@ func (s *Store) CheckpointStatus(ctx context.Context, version string) (int64, *t
 	}
 	t, err := time.Parse(time.RFC3339Nano, committed)
 	return cursor, &t, err
+}
+
+// Trends selects existing records, keeping the last result in each acquisition second.
+// Padded decimal TEXT comparisons and substrings preserve uint64 precision in SQLite.
+func (s *Store) Trends(ctx context.Context, device, session, version string, end, duration uint64) ([]model.ProcessingRecord, error) {
+	if duration == 0 || duration > 300000000 {
+		return nil, fmt.Errorf("duration_us must be 1..300000000")
+	}
+	if session == "" {
+		err := s.db.QueryRowContext(ctx, `SELECT json_extract(data,'$.session_id') FROM derived_latest WHERE device=? AND version=? ORDER BY first_batch DESC LIMIT 1`, device, version).Scan(&session)
+		if err == sql.ErrNoRows {
+			return []model.ProcessingRecord{}, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if end == 0 {
+		var v sql.NullString
+		err := s.db.QueryRowContext(ctx, `SELECT max(end_us) FROM derived_measurements WHERE device=? AND version=? AND session=?`, device, version, session).Scan(&v)
+		if err != nil {
+			return nil, err
+		}
+		if !v.Valid {
+			return []model.ProcessingRecord{}, nil
+		}
+		end, _ = strconv.ParseUint(v.String, 10, 64)
+	}
+	start := uint64(0)
+	if end > duration {
+		start = end - duration
+	}
+	rows, err := s.db.QueryContext(ctx, `SELECT data FROM (SELECT data,end_us,id,row_number() OVER (PARTITION BY json_extract(data,'$.metric'),substr(end_us,1,14) ORDER BY end_us DESC,id DESC) AS rank FROM derived_measurements WHERE device=? AND version=? AND session=? AND end_us>=? AND end_us<=?) WHERE rank=1 ORDER BY end_us,id LIMIT 903`, device, version, session, fmt.Sprintf("%020d", start), fmt.Sprintf("%020d", end))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []model.ProcessingRecord{}
+	for rows.Next() {
+		var data []byte
+		var r model.ProcessingRecord
+		if err = rows.Scan(&data); err != nil {
+			return nil, err
+		}
+		if err = json.Unmarshal(data, &r); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }
