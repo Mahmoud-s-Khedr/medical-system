@@ -26,6 +26,14 @@ separate client ID (`MQTT_CLIENT_ID` plus `-raw`) and `health/+/raw`; the existi
 vitals subscriber still uses `MQTT_TOPIC` (default `health/+/vitals`). Health
 reports raw readiness only after a successful subscription acknowledgement.
 
+Compose reserves `10.203.0.0/24` for its broker network to avoid overlap with the
+physical test LAN (`192.168.1.0/24`). An overlapping Docker subnet can let
+localhost MQTT work while replies to the ESP32 are routed inside Docker. For an
+existing checkout using the old automatically allocated network, run
+`docker compose down` followed by `docker compose up -d mosquitto` once. These
+commands preserve broker volumes; do not add `--volumes` to `down`.
+Choose another unused subnet in Compose if `10.203.0.0/24` overlaps your LAN/VPN.
+
 The broker is plaintext and anonymous for local development. Authentication,
 TLS, enrollment, and retention remain deferred. Derived processing and both
 client views are described in [PROCESSING.md](PROCESSING.md).
@@ -90,6 +98,23 @@ keep raw writes in MQTT arrival order. On shutdown, intake is stopped and active
 writes finish before SQLite closes. QoS 0 has no delivery acknowledgement or
 retry: firmware, broker, network, and backend outages can produce gaps, and a
 storage failure loses that message.
+
+## Device delivery acknowledgements
+
+After validating and successfully storing a raw batch, the backend can publish
+the batch's 32-character boot session ID to `health/<device_id>/raw/ack`.
+Verified duplicates can also be acknowledged; invalid/conflicting batches and
+failed storage writes cannot. ACKs use QoS 0, are non-retained, and are limited
+to one per second per device/session. A separate bounded worker publishes them;
+status drops do not block ingestion. Queued ACK work older than two seconds is
+discarded, and session rate-limit bookkeeping is bounded to 1,024 entries.
+
+Updated firmware uses these messages to distinguish broker connectivity from
+recent backend storage. It rejects retained and different-boot ACKs and reports
+confirmation as stale after ten seconds. Restart the backend and reflash the
+firmware to enable both ends. Broker ACLs must allow the backend to publish and
+the device to subscribe to its ACK topic. This indicator does not guarantee
+delivery of every batch or correctness of physiological measurements.
 
 ## Verification
 

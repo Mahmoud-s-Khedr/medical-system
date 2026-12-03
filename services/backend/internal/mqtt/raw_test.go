@@ -11,7 +11,7 @@ import (
 )
 
 func TestRawCounters(t *testing.T) {
-	s := &RawSubscriber{}
+	s := &RawSubscriber{acks: make(chan rawAck, 4)}
 	calls := 0
 	s.save = func(context.Context, model.RawBatch) (bool, error) {
 		calls++
@@ -34,6 +34,15 @@ func TestRawCounters(t *testing.T) {
 	h := s.Health()
 	if h.Accepted != 1 || h.Duplicate != 1 || h.Rejected != 2 || h.StorageFailures != 1 {
 		t.Fatal(h)
+	}
+	if len(s.acks) != 2 {
+		t.Fatalf("only successfully stored or duplicate batches should be acknowledged: %d", len(s.acks))
+	}
+	for len(s.acks) > 0 {
+		ack := <-s.acks
+		if ack.device != "test" || ack.session != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || ack.storedAt.IsZero() {
+			t.Fatalf("wrong acknowledgement: %+v", ack)
+		}
 	}
 	s.closed = true
 	s.receive("health/test/raw", p)

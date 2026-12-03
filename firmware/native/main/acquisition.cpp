@@ -1,9 +1,11 @@
 #include "runtime.hpp"
 #include "sensors.hpp"
+#include "sensor_debug.hpp"
 #include "sdkconfig.h"
 #include "esp_timer.h"
 namespace acquisition {
 void emit(const raw::Record &r) {
+    debug_sensor_record(r);
     if (xQueueSend(records, &r, 0) != pdTRUE)
         ++diag.records;
 }
@@ -12,7 +14,9 @@ void wake(void *task) {
     xTaskNotifyGive(static_cast<TaskHandle_t>(task));
 }
 void ecg_task(void *) {
-    diag.ecg = sensors::ecg_init() == ESP_OK;
+    auto error = sensors::ecg_init();
+    debug_sensor_error(raw::Record::ECG, error, "init");
+    diag.ecg = error == ESP_OK;
     if (!diag.ecg)
         ++diag.ecg_errors;
     esp_timer_handle_t timer;
@@ -44,10 +48,13 @@ void ecg_task(void *) {
             continue;
         raw::Record r = {};
         r.kind = raw::Record::ECG;
-        if (sensors::ecg_read(r.ecg) == ESP_OK)
+        error = sensors::ecg_read(r.ecg);
+        if (error == ESP_OK)
             emit(r);
-        else
+        else {
+            debug_sensor_error(raw::Record::ECG, error, "read");
             ++diag.ecg_errors;
+        }
     }
 }
 void i2c_task(void *) {
@@ -65,13 +72,17 @@ void i2c_task(void *) {
         }
 #endif
         if (!diag.ppg && now >= ppg_retry) {
-            diag.ppg = sensors::ppg_init() == ESP_OK;
+            auto error = sensors::ppg_init();
+            debug_sensor_error(raw::Record::PPG, error, "init");
+            diag.ppg = error == ESP_OK;
             ppg_retry = esp_timer_get_time() + 2000000;
             if (!diag.ppg)
                 ++diag.ppg_errors;
         }
         if (!diag.temp && now >= temp_retry) {
-            diag.temp = sensors::temperature_init() == ESP_OK;
+            auto error = sensors::temperature_init();
+            debug_sensor_error(raw::Record::TEMP, error, "init");
+            diag.temp = error == ESP_OK;
             temp_retry = esp_timer_get_time() + 2000000;
             if (!diag.temp)
                 ++diag.temp_errors;
@@ -85,6 +96,7 @@ void i2c_task(void *) {
                 ++diag.unknown;
             }
             if (e != ESP_OK) {
+                debug_sensor_error(raw::Record::PPG, e, "FIFO read");
                 ++diag.ppg_errors;
                 ++diag.unknown;
                 diag.ppg = false;
@@ -94,9 +106,11 @@ void i2c_task(void *) {
         if (diag.temp && now >= temp_next) {
             raw::Record r = {};
             r.kind = raw::Record::TEMP;
-            if (sensors::temperature_read(r.temp) == ESP_OK)
+            auto error = sensors::temperature_read(r.temp);
+            if (error == ESP_OK)
                 emit(r);
             else {
+                debug_sensor_error(raw::Record::TEMP, error, "read");
                 ++diag.temp_errors;
                 diag.temp = false;
                 temp_retry = esp_timer_get_time() + 2000000;

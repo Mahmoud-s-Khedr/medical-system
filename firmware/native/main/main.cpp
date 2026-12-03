@@ -1,4 +1,5 @@
 #include "runtime.hpp"
+#include "sensor_debug.hpp"
 #include "sdkconfig.h"
 #if !defined(CONFIG_SPIRAM_MODE_OCT) || !defined(CONFIG_ESPTOOLPY_FLASHSIZE_16MB)
 #error "N16R8 requires 16MB flash and octal PSRAM"
@@ -30,4 +31,6 @@ extern "C" void app_main() {
     configASSERT(xTaskCreate(ecg_task, "ecg", 4096, nullptr, 10, nullptr) == pdPASS);
     configASSERT(xTaskCreate(i2c_task, "i2c", 4096, nullptr, 5, nullptr) == pdPASS);
     configASSERT(xTaskCreate(batch_task, "batch", 4096, nullptr, 6, nullptr) == pdPASS);
+    BaseType_t debug_started = xTaskCreate(sensor_debug_task, "sensor_debug", 4096, nullptr, 1, nullptr);
+    ESP_ERROR_CHECK(debug_started == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
 }

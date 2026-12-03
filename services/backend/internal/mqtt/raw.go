@@ -27,10 +27,18 @@ type RawSubscriber struct {
 	mu                                             sync.Mutex
 	closed                                         bool
 	save                                           func(context.Context, model.RawBatch) (bool, error)
+	acks                                           chan rawAck
+	ackStop, ackDone                               chan struct{}
+}
+
+type rawAck struct {
+	device, session string
+	storedAt        time.Time
 }
 
 func NewRawSubscriber(broker, clientID string, store *storage.Store) *RawSubscriber {
-	s := &RawSubscriber{save: store.SaveRaw}
+	s := &RawSubscriber{save: store.SaveRaw, acks: make(chan rawAck, 32),
+		ackStop: make(chan struct{}), ackDone: make(chan struct{})}
 	opts := paho.NewClientOptions().AddBroker(broker).SetClientID(clientID).SetProtocolVersion(4).
 		SetAutoReconnect(true).SetConnectRetry(true).SetConnectRetryInterval(time.Second).
 		SetConnectTimeout(time.Second).SetWriteTimeout(time.Second).SetOrderMatters(true)
@@ -62,7 +70,41 @@ func NewRawSubscriber(broker, clientID string, store *storage.Store) *RawSubscri
 		log.Printf("[MQTT raw] disconnected: %v", err)
 	}
 	s.client = paho.NewClient(opts)
+	go s.acknowledgeStoredBatches()
 	return s
+}
+
+// A separate bounded worker keeps status publishing out of the storage callback.
+// Only freshly validated and successfully stored batches can produce an ACK.
+func (s *RawSubscriber) acknowledgeStoredBatches() {
+	defer close(s.ackDone)
+	last := make(map[string]time.Time)
+	for {
+		select {
+		case <-s.ackStop:
+			return
+		case ack := <-s.acks:
+			select {
+			case <-s.ackStop:
+				return
+			default:
+			}
+			key := ack.device + "/" + ack.session
+			if !s.client.IsConnectionOpen() || time.Since(ack.storedAt) > 2*time.Second || time.Since(last[key]) < time.Second {
+				continue
+			}
+			if len(last) >= 1024 {
+				// Bound status bookkeeping even with many replay devices/sessions.
+				for key := range last {
+					delete(last, key)
+					break
+				}
+			}
+			last[key] = time.Now()
+			token := s.client.Publish("health/"+ack.device+"/raw/ack", 0, false, ack.session)
+			token.WaitTimeout(time.Second)
+		}
+	}
 }
 func (s *RawSubscriber) receive(topic string, payload []byte) {
 	// Paho's ordered callback and this lock keep writes ordered and let Close drain.
@@ -92,6 +134,12 @@ func (s *RawSubscriber) receive(topic string, payload []byte) {
 	default:
 		s.accepted.Add(1)
 	}
+	if err == nil {
+		select {
+		case s.acks <- rawAck{b.DeviceID, b.SessionID, time.Now()}:
+		default: // Status may drop; raw storage must never wait for ACK publishing.
+		}
+	}
 }
 func (s *RawSubscriber) Start() {
 	s.mu.Lock()
@@ -117,6 +165,10 @@ func (s *RawSubscriber) Close() {
 	s.closed = true
 	s.ready.Store(false)
 	s.mu.Unlock()
+	if s.ackStop != nil {
+		close(s.ackStop)
+		<-s.ackDone
+	}
 	// Disconnect also cancels initial connection retries, even before first connection.
 	s.client.Disconnect(1000)
 }

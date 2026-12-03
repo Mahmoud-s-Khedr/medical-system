@@ -32,14 +32,18 @@ When the terminal is already in `firmware/`, omit `-d firmware`. In PlatformIO I
 select environment `esp32s3-n16r8` and use Build, Upload, and Monitor. Close the
 serial monitor before uploading. If automatic bootloader entry fails, hold BOOT,
 tap RESET, start Upload, then release BOOT once the uploader connects.
+On Linux, if the port reports permission denied, grant access for the current
+USB connection with `sudo setfacl -m u:"$USER":rw /dev/ttyACM0` (substitute your
+actual port). Unplugging the board may require granting access again.
 
 This environment is for **ESP32-S3 N16R8 only**: 16MB QIO flash, 8MB octal
 PSRAM at 40MHz, an 80MHz single-core CPU, and UART monitoring at 921600 baud.
 It overrides the stock DevKitC-1 board's flash size; the shared
 `native/sdkconfig.defaults` supplies the remaining hardware and scheduling settings.
 Use the UART bridge connector. The native USB connector is not configured as
-the firmware console. UART contains SDK boot messages, with application logging
-disabled; raw sensor JSON is published only over MQTT.
+the firmware console. UART contains SDK boot messages, Wi-Fi/MQTT connection
+diagnostics, and a human-readable sensor report once per second. Raw sensor JSON
+is published only over MQTT.
 
 Before uploading for network testing, configure the ignored local
 `native/main/wifi_credentials.h` and `native/main/mqtt_config.h` as described below.
@@ -91,7 +95,7 @@ The build script checks the exact release tag and clean SDK checkout. CMake
 also rejects SDK versions other than 5.5.0. Build artifacts and generated
 `sdkconfig` are ignored. Checked-in `sdkconfig.defaults` selects ESP32-S3,
 16MB QIO flash, octal PSRAM at 40MHz (N16R8: 8MB PSRAM), an optimized 80MHz single-core CPU build,
-a 500Hz RTOS tick, and the SDK console at 921600 baud (boot messages only). Hardware I2C requires suitable external pull-ups; the weak
+a 500Hz RTOS tick, and the SDK console at 921600 baud (boot messages and Wi-Fi status). Hardware I2C requires suitable external pull-ups; the weak
 internal pull-ups are enabled too. Monitor the board's UART bridge, not USB CDC.
 
 When migrating an existing N8R2 checkout, generated `sdkconfig` files retain
@@ -125,6 +129,60 @@ physiological or clinical accuracy.
 | I2C SDA / SCL, 400kHz | 8 / 9 |
 | Reserved status LED | 2 |
 
+## Serial sensor debugging
+
+At 921600 baud, the serial monitor prints one line per sensor every second:
+
+- `AD8232`: latest 12-bit ADC count, LO+/LO- flags, and successful sample count.
+- `MAX30102`: latest paired red/IR raw counts and successful pair count.
+- `MAX30205`: latest signed raw register value, contact temperature in °C, and
+  successful reading count.
+
+Each line includes the reporting interval, age of the latest successful sample,
+driver availability, cumulative error count, last ESP-IDF error name/code, and
+operation (`init`, `read`, or `FIFO read`). Before a successful sample, the line
+explicitly says no reading exists. After a failure, an old value remains visible
+with its age and unavailable status; it is not substituted with zero.
+
+These counts describe successful acquisition before the MQTT ingress queue, not
+backend delivery. ECG availability does not establish electrode contact; check
+the LO flags separately. PPG timestamps remain estimates from FIFO order. The
+temperature driver uses the address in the ignored `main/sensor_config.h`, while
+PPG uses `0x57`, both on SDA GPIO 8 and SCL GPIO 9. The physical test board was
+detected at `0x4C`; its local configuration sets `RAW_TEMPERATURE_I2C_ADDRESS`
+to `0x4c`. Without that header, `sensor_config.example.h` defaults to `0x48`
+for the simulator. Copy the example once and set the address found on your board;
+do not overwrite an existing local configuration. Rebuild/reflash after changing
+it, and use `0x48` when running the current simulated temperature model.
+
+At boot, an address-only scan checks `0x08`–`0x77` using bounded 20ms probes
+on the acquisition I2C task. `[I2C scan]` reports all acknowledging addresses,
+startup SDA/SCL levels, timeouts, and other probe errors. ESP-IDF probes at
+100kHz; normal sensor transactions remain at 400kHz. The scan delays initial
+I2C acquisition while it runs; it does not change sensor addresses or registers.
+An ACK identifies an occupied address, not the chip model. A high startup line
+level does not validate pull-up strength or signal integrity.
+
+`[I2C detail]` repeats once per second with the temperature address probe result
+(`ACK`, `NO_ACK`, or error), cumulative transaction failures, and the last failed
+register/direction for each sensor. Last-failure details remain historical after
+recovery. Temperature initialization probes the configured address before writing configuration,
+so an absent-address response is distinct from a configuration-write failure.
+
+The PPG reason distinguishes failed bus operations from incompatible part ID
+and incomplete reset. Timestamp overlaps no longer restart the optical sensor:
+the driver fits estimated timestamps into the interval ending at FIFO observation
+time, keeping them strictly increasing and never in the future. If there is no
+room for distinct microsecond timestamps, FIFO data stays unread until the next
+poll. `retimings` and `deferrals` count these adjustments separately from sensor
+errors. Real FIFO overflow and bus failures still use the existing loss/recovery
+path. Reset-register read failures preserve their original ESP-IDF bus error code.
+
+The priority-1 `sensor_debug` task handles formatting and UART output. Acquisition
+only copies compact snapshots under a short critical section; no UART, network,
+or formatting call runs while that snapshot lock is held. This diagnostic output
+still needs timing validation under the physical board's full workload.
+
 ## Development Wi-Fi
 
 Copy `main/wifi_credentials.example.h` to `main/wifi_credentials.h` if the local
@@ -140,6 +198,34 @@ header is ignored by Git. Credentials are embedded in the compiled firmware;
 they are never printed or additionally saved as Wi-Fi configuration in NVS.
 An absent header or empty SSID disables Wi-Fi. An empty password selects an open
 test network; password-protected networks require WPA2 or newer.
+
+Use `pio device monitor -d firmware -e esp32s3-n16r8 --port /dev/ttyACM0`
+and press RESET to check Wi-Fi without relying on MQTT. `[WiFi] CONNECTED`
+reports the board's DHCP IP address, gateway, and signal strength, and repeats
+approximately every ten seconds. Association without an IP is reported as
+waiting for DHCP. Disconnects include the numeric ESP-IDF reason and a hint for
+common network/authentication failures. An empty SSID explicitly reports
+`DISABLED`; an empty password is identified as an open-network attempt.
+No password is printed. Status output runs in the low-priority Wi-Fi worker;
+callbacks only update state and notify that worker. A Wi-Fi connection does not
+establish that the MQTT broker or backend is reachable.
+
+The same status cycle also prints `[MQTT] CONNECTED` or a disconnected/waiting
+state. MQTT transport failures include SDK error type, broker return code, and
+socket errno. `[Backend] RECEIVING` means the backend recently acknowledged a
+validated, successfully stored batch from this boot session. `WAITING` means no
+such acknowledgement has arrived; `STALE` means the last one is over ten seconds
+old. Restart `pnpm dev:backend` after updating the backend to enable this protocol.
+MQTT connectivity alone does not produce a backend receiving status.
+
+The board subscribes to `health/<device_id>/raw/ack`. The ACK payload is the
+32-character boot session ID, QoS 0 and non-retained. The backend sends at most
+one per second per device/session after successful storage (including a verified
+duplicate); rejected batches and storage errors are not acknowledged. A bounded
+backend worker drops old/pending status under load without delaying raw storage.
+The firmware ignores retained, fragmented, wrong-topic, and different-session
+ACKs, and clears confirmation on MQTT reconnection. This is a recent-delivery
+indicator, not an acknowledgement for every batch or a clinical validity flag.
 
 `wifi.cpp` initializes the station in a separate low-priority task after starting
 acquisition. It uses DHCP and retries five seconds after each failed connection
@@ -166,6 +252,10 @@ Copy `main/mqtt_config.example.h` to the ignored `main/mqtt_config.h` and set:
 ```cpp
 #define RAW_MQTT_BROKER_URI "mqtt://192.168.1.10:1883"
 ```
+
+Use `mqtt://` in the firmware, even though the Go backend uses `tcp://` in its
+broker configuration. ESP-MQTT does not support the `tcp://` URI scheme; the
+serial status now explicitly reports unsupported schemes as configuration errors.
 
 Use the broker host's LAN address, reachable from the ESP32. An absent header or
 empty URI disables MQTT while acquisition continues and counts disconnected
@@ -234,9 +324,12 @@ PPG values are paired 18-bit red/IR counts. Configuration `0x27` selects 100Hz,
 411us pulses, 4096nA full scale; FIFO averaging is disabled, rollover is disabled,
 and both LED amplitudes are fixed at `0x1f`. PPG timestamps are estimated from
 FIFO order and the nominal 10ms period; they are not hardware sample timestamps.
-The first drain anchors its newest pair at observation time, and subsequent
-drains advance the estimated sequence, bounded by observation time. Restart or
-FIFO loss resets this estimate. Temperature is a signed 16-bit register value
+The first drain anchors its newest pair at observation time. Subsequent drains
+use nominal spacing when it fits, interpolate within the available observation
+interval when it does not, and re-anchor after long silence so gaps stay visible.
+The physical sensor's observed cadence may differ from its configured 100Hz;
+retiming does not establish calibrated sampling accuracy. Restart or FIFO loss
+resets this estimate. Temperature is a signed 16-bit register value
 with **1/256 degree C per LSB** in normal format; no derived metric is emitted.
 
 Counters distinguish exact known losses (`record_drops`, `dropped_output_batches`,

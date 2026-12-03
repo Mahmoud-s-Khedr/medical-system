@@ -11,6 +11,13 @@ services:
       - mosquitto_data:/mosquitto/data
       - mosquitto_log:/mosquitto/log
 
+networks:
+  default:
+    # Keep Docker routing separate from the physical ESP32 test LAN (192.168.1.x).
+    ipam:
+      config:
+        - subnet: 10.203.0.0/24
+
 volumes:
   mosquitto_data:
   mosquitto_log:

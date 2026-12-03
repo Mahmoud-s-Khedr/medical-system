@@ -2,6 +2,9 @@
 #include "esp_timer.h"
 namespace sensors {
 esp_err_t temperature_init() {
+    auto error = probe_temperature();
+    if (error != ESP_OK)
+        return error;
     return write(temp, 0x01, 0);
 }
 esp_err_t temperature_read(raw::Temperature &r) {

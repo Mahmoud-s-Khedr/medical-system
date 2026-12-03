@@ -14,3 +14,4 @@ native/sdkconfig.faults.generated*
 __pycache__/
 native/main/wifi_credentials.h
 native/main/mqtt_config.h
+native/main/sensor_config.h

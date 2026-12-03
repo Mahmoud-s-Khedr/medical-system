@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -82,8 +83,13 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("[Backend] HTTP + WebSocket listening on %s (SQLite: %s)", cfg.HTTPAddr, cfg.DBPath)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		listener, err := net.Listen("tcp", cfg.HTTPAddr)
+		if err != nil {
+			log.Fatalf("http server error: %v", err)
+		}
+		log.Printf("[Backend] HTTP + WebSocket listening on %s (SQLite: %s)", listener.Addr(), cfg.DBPath)
+		logServerURLs(listener.Addr().String())
+		if err := srv.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server error: %v", err)
 		}
 	}()

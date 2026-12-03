@@ -1,4 +1,5 @@
 #include "runtime.hpp"
+#include <cstdio>
 #include <cstring>
 #include "esp_event.h"
 #include "esp_netif.h"
@@ -17,9 +18,26 @@ constexpr char password[] = TEST_WIFI_PASSWORD;
 static_assert(sizeof(ssid) - 1 <= 32, "Wi-Fi SSID must fit in 32 bytes");
 static_assert(sizeof(password) - 1 <= 64, "Wi-Fi password must fit in 64 bytes");
 TaskHandle_t worker;
+esp_netif_t *station;
+
+const char *disconnect_reason(uint32_t reason) {
+    switch (reason) {
+    case 0: return "not connected yet";
+    case WIFI_REASON_NO_AP_FOUND: return "network not found; check SSID, 2.4 GHz, and range";
+    case WIFI_REASON_AUTH_FAIL: return "authentication failed; check password and router security";
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+    case WIFI_REASON_HANDSHAKE_TIMEOUT: return "security handshake timed out; check password and signal";
+    case WIFI_REASON_BEACON_TIMEOUT: return "router signal lost";
+    case WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY:
+    case WIFI_REASON_NO_AP_FOUND_IN_AUTHMODE_THRESHOLD: return "network security does not match configuration";
+    default: return "router disconnected; see ESP-IDF Wi-Fi reason code";
+    }
+}
 
 void event(void *, esp_event_base_t base, int32_t id, void *data) {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
+        xTaskNotifyGive(worker);
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_CONNECTED) {
         xTaskNotifyGive(worker);
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         diag.wifi_connected = false;
@@ -30,8 +48,10 @@ void event(void *, esp_event_base_t base, int32_t id, void *data) {
         diag.wifi_error = 0;
         diag.wifi_reason = 0;
         diag.wifi_connected = true;
+        xTaskNotifyGive(worker);
     } else if (base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) {
         diag.wifi_connected = false;
+        xTaskNotifyGive(worker);
     }
 }
 
@@ -46,7 +66,8 @@ esp_err_t initialize() {
     err = esp_event_loop_create_default();
     if (err != ESP_OK)
         return err;
-    if (!esp_netif_create_default_wifi_sta())
+    station = esp_netif_create_default_wifi_sta();
+    if (!station)
         return ESP_ERR_NO_MEM;
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
     err = esp_wifi_init(&init);
@@ -81,20 +102,42 @@ void wifi_task(void *) {
     esp_err_t err = initialize();
     if (err != ESP_OK) {
         diag.wifi_error = err;
+        printf("[WiFi] Initialization failed: %s (0x%x); fix the cause and reboot.\n",
+               esp_err_to_name(err), static_cast<unsigned>(err));
         // Keep the handle valid if initialization registered an event callback.
         vTaskSuspend(nullptr);
     }
     bool first = true;
     while (true) {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        // Report status independently of MQTT, even when the broker is unreachable.
+        // UART stays in this low-priority worker, outside acquisition and callbacks.
+        ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(10000));
+        log_transport_status();
+        wifi_ap_record_t access_point = {};
+        if (esp_wifi_sta_get_ap_info(&access_point) == ESP_OK) {
+            esp_netif_ip_info_t ip = {};
+            if (diag.wifi_connected.load() && esp_netif_get_ip_info(station, &ip) == ESP_OK) {
+                printf("[WiFi] CONNECTED IP=" IPSTR " gateway=" IPSTR " RSSI=%d dBm\n",
+                       IP2STR(&ip.ip), IP2STR(&ip.gw), access_point.rssi);
+            } else {
+                printf("[WiFi] Associated with router; waiting for DHCP IP address.\n");
+            }
+            continue;
+        }
+        printf("[WiFi] DISCONNECTED reason=%lu (%s).\n",
+               static_cast<unsigned long>(diag.wifi_reason.load()),
+               disconnect_reason(diag.wifi_reason.load()));
         if (!first)
             vTaskDelay(pdMS_TO_TICKS(5000));
         first = false;
         if (diag.wifi_connected.load())
             continue;
+        printf("[WiFi] Connecting to configured network (%s).\n", password[0] ? "WPA2/WPA3" : "open; no password");
         err = esp_wifi_connect();
         if (err != ESP_OK) {
             diag.wifi_error = err;
+            printf("[WiFi] Connect failed: %s (0x%x); retrying in 5 seconds.\n",
+                   esp_err_to_name(err), static_cast<unsigned>(err));
             xTaskNotifyGive(worker);
         }
     }
@@ -102,10 +145,14 @@ void wifi_task(void *) {
 } // namespace
 
 void start_wifi() {
-    if (!ssid[0])
+    if (!ssid[0]) {
+        printf("[WiFi] DISABLED: set TEST_WIFI_SSID in native/main/wifi_credentials.h and reflash.\n");
         return;
+    }
     diag.wifi_enabled = true;
-    if (xTaskCreate(wifi_task, "wifi_setup", 4096, nullptr, 1, nullptr) != pdPASS)
+    if (xTaskCreate(wifi_task, "wifi_setup", 4096, nullptr, 1, nullptr) != pdPASS) {
         diag.wifi_error = ESP_ERR_NO_MEM;
+        printf("[WiFi] Setup task could not start: out of memory.\n");
+    }
 }
 } // namespace acquisition

@@ -51,5 +51,6 @@ void batch_task(void *);
 void serialize_task(void *);
 void mqtt_task(void *);
 void start_mqtt();
+void log_transport_status();
 void start_wifi();
 } // namespace acquisition
